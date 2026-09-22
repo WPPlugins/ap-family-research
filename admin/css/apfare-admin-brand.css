@@ -1,0 +1,1638 @@
+/**
+ * AP Family Research - Brand Administration Styles
+ *
+ * Applies the AncestorPress brand system (Ink, Paper, Verdant, Stone, Amber)
+ * to all plugin admin pages. Loaded only on AncestorPress screens via
+ * APFARE_Admin::enqueue_brand_styles().
+ *
+ * Colour palette:
+ *   Ink:     #1A1A18  primary near-black
+ *   Paper:   #F4F2EC  warm off-white background
+ *   Verdant: #2F4A3F  deep forest green, primary brand colour
+ *   Stone:   #6B6E6C  muted grey, supporting use
+ *   Amber:   #C4831A  accent - CTAs, highlights, badges only
+ *
+ * Typography:
+ *   Headings: Libre Baskerville Bold (loaded via Google Fonts)
+ *   UI:       Inter Regular / Medium
+ */
+
+/* ── Variables ─────────────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin {
+    --apfare-ink:        #1A1A18;
+    --apfare-paper:      #F4F2EC;
+    --apfare-verdant:    #2F4A3F;
+    --apfare-stone:      #6B6E6C;
+    --apfare-amber:      #C4831A;
+    --apfare-border:     rgba(26, 26, 24, 0.10);
+    --apfare-border-med: rgba(26, 26, 24, 0.18);
+    --apfare-white:      #ffffff;
+}
+
+/* ── Page wrapper ───────────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin {
+    background: var(--apfare-paper);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--apfare-ink);
+}
+
+/* ── Plugin header ──────────────────────────────────────────────────────────── */
+
+.apfare-plugin-header {
+    background: var(--apfare-ink);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 2px solid var(--apfare-amber);
+    /* Fill the wrap's natural width exactly - no breakout.
+       WordPress .wrap has margin: 10px 20px 0 2px so pulling to
+       its edges gives consistent equal alignment with all page content. */
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: -10px;
+    margin-bottom: 24px;
+    padding: 0 22px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Inter', sans-serif;
+}
+
+.apfare-ph-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.apfare-ph-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--apfare-verdant);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 4px;
+}
+
+.apfare-ph-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.apfare-ph-wordmark {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--apfare-paper);
+    letter-spacing: -0.02em;
+    display: block;
+}
+
+.apfare-ph-tagline {
+    font-size: 9px;
+    color: rgba(244, 242, 236, 0.60);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: block;
+}
+
+.apfare-ph-plan {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 10px;
+}
+
+.apfare-ph-plan-label {
+    color: rgba(244, 242, 236, 0.70);
+}
+
+.apfare-ph-plan-unlimited {
+    color: var(--apfare-amber);
+    font-weight: 500;
+}
+
+.apfare-ph-help {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: rgba(244, 242, 236, 0.65);
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border: 1px solid rgba(244, 242, 236, 0.22);
+    border-radius: 3px;
+    cursor: pointer;
+    background: transparent;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+}
+
+.apfare-ph-help:hover {
+    color: var(--apfare-paper);
+    border-color: rgba(244, 242, 236, 0.45);
+    background: rgba(244, 242, 236, 0.07);
+}
+
+.apfare-ph-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.apfare-ph-upgrade {
+    color: var(--apfare-amber);
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.apfare-ph-upgrade:hover {
+    text-decoration: underline;
+    color: var(--apfare-amber);
+}
+
+/* ── Page heading ───────────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .wp-heading-inline {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+    font-size: 21px;
+    color: var(--apfare-ink);
+    letter-spacing: -0.025em;
+}
+
+.wrap.apfare-admin .wp-header-end {
+    margin-bottom: 16px;
+    border-top-color: var(--apfare-border-med);
+}
+
+.wrap.apfare-admin h2 {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+    color: var(--apfare-ink);
+    letter-spacing: -0.02em;
+}
+
+/* ── Postboxes (cards) ──────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .postbox {
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 5px;
+    box-shadow: none;
+    background: var(--apfare-white);
+}
+
+.wrap.apfare-admin .postbox .postbox-header {
+    background: var(--apfare-verdant);
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    padding: 0;
+    min-height: 0;
+}
+
+.wrap.apfare-admin .postbox .postbox-header h2.hndle {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--apfare-paper);
+    letter-spacing: -0.01em;
+    padding: 10px 16px;
+    cursor: default;
+    width: 100%;
+}
+
+.wrap.apfare-admin .postbox .postbox-header .hndle-settings {
+    display: none;
+}
+
+.wrap.apfare-admin .postbox .inside {
+    padding: 16px;
+    margin: 0;
+}
+
+/* ── Tables ─────────────────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin table.widefat,
+.wrap.apfare-admin .apfare-data-table {
+    border: none;
+    box-shadow: none;
+    background: var(--apfare-white);
+}
+
+.wrap.apfare-admin table.widefat th,
+.wrap.apfare-admin .apfare-data-table th {
+    background: var(--apfare-paper);
+    color: var(--apfare-stone);
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 9px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--apfare-border-med);
+    white-space: nowrap;
+}
+
+.wrap.apfare-admin table.widefat th abbr,
+.wrap.apfare-admin .apfare-data-table th abbr {
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+    cursor: help;
+}
+
+.wrap.apfare-admin table.widefat td,
+.wrap.apfare-admin .apfare-data-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(26, 26, 24, 0.05);
+    color: var(--apfare-ink);
+    font-size: 11px;
+    font-family: 'Inter', sans-serif;
+    vertical-align: middle;
+    background: transparent;
+}
+
+.wrap.apfare-admin table.widefat tr:last-child td,
+.wrap.apfare-admin .apfare-data-table tr:last-child td {
+    border-bottom: none;
+}
+
+.wrap.apfare-admin table.widefat tr:hover td,
+.wrap.apfare-admin .apfare-data-table tr:hover td {
+    background: rgba(47, 74, 63, 0.03);
+}
+
+/* ── GEDCOM reference monospace chips ───────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-gedcom-ref {
+    font-family: monospace;
+    font-size: 10px;
+    color: var(--apfare-stone);
+    background: var(--apfare-paper);
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--apfare-border);
+}
+
+/* ── Living person dot ──────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-living-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--apfare-amber);
+    vertical-align: middle;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .button-primary,
+.wrap.apfare-admin input[type="submit"].button-primary {
+    background: var(--apfare-verdant);
+    border-color: var(--apfare-verdant);
+    color: var(--apfare-paper);
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    text-shadow: none;
+    box-shadow: none;
+    border-radius: 4px;
+}
+
+.wrap.apfare-admin .button-primary:hover,
+.wrap.apfare-admin input[type="submit"].button-primary:hover {
+    background: #243d33;
+    border-color: #243d33;
+    color: var(--apfare-paper);
+    box-shadow: none;
+}
+
+.wrap.apfare-admin .button-primary:focus,
+.wrap.apfare-admin input[type="submit"].button-primary:focus {
+    box-shadow: 0 0 0 2px rgba(47, 74, 63, 0.35);
+    border-color: var(--apfare-verdant);
+    outline: none;
+}
+
+.wrap.apfare-admin .button-secondary {
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    border-radius: 4px;
+    background: transparent;
+    border-color: var(--apfare-border-med);
+    color: var(--apfare-ink);
+}
+
+.wrap.apfare-admin .button-secondary:hover {
+    background: rgba(26, 26, 24, 0.04);
+    border-color: var(--apfare-stone);
+    color: var(--apfare-ink);
+}
+
+/* ── Form inputs ─────────────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin input[type="text"],
+.wrap.apfare-admin input[type="number"],
+.wrap.apfare-admin input[type="email"],
+.wrap.apfare-admin input[type="url"],
+.wrap.apfare-admin input[type="search"],
+.wrap.apfare-admin input[type="file"],
+.wrap.apfare-admin select,
+.wrap.apfare-admin textarea {
+    font-family: 'Inter', sans-serif;
+    border-color: var(--apfare-border-med);
+    background: var(--apfare-white);
+    color: var(--apfare-ink);
+    border-radius: 4px;
+}
+
+.wrap.apfare-admin input[type="text"]:focus,
+.wrap.apfare-admin input[type="number"]:focus,
+.wrap.apfare-admin select:focus,
+.wrap.apfare-admin textarea:focus {
+    border-color: var(--apfare-verdant);
+    box-shadow: 0 0 0 2px rgba(47, 74, 63, 0.15);
+    outline: none;
+}
+
+.wrap.apfare-admin .form-table th {
+    color: var(--apfare-ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.wrap.apfare-admin .form-table .description,
+.wrap.apfare-admin p.description {
+    color: var(--apfare-stone);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+}
+
+/* ── Filter bar ──────────────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    background: var(--apfare-white);
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 5px;
+}
+
+.wrap.apfare-admin .apfare-filter-bar select,
+.wrap.apfare-admin .apfare-filter-bar input[type="text"],
+.wrap.apfare-admin .apfare-filter-bar input[type="search"] {
+    font-size: 11px;
+    padding: 5px 8px;
+    background: var(--apfare-paper);
+}
+
+.wrap.apfare-admin .apfare-filter-bar select {
+    min-width: 180px;
+}
+
+.wrap.apfare-admin .apfare-filter-count {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--apfare-stone);
+    font-family: 'Inter', sans-serif;
+}
+
+/* ── Notices ─────────────────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-notice-verdant {
+    background: rgba(47, 74, 63, 0.07);
+    border: none;
+    border-left: 3px solid var(--apfare-verdant);
+    border-radius: 0 4px 4px 0;
+    padding: 9px 14px;
+    font-size: 11px;
+    color: var(--apfare-verdant);
+    font-weight: 500;
+    margin-bottom: 14px;
+    box-shadow: none;
+}
+
+.wrap.apfare-admin .apfare-notice-amber {
+    background: rgba(196, 131, 26, 0.08);
+    border: none;
+    border-left: 3px solid var(--apfare-amber);
+    border-radius: 0 4px 4px 0;
+    padding: 9px 14px;
+    font-size: 11px;
+    color: #7a5410;
+    margin-bottom: 14px;
+    box-shadow: none;
+}
+
+/* ── Section dividers ────────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 14px;
+}
+
+.wrap.apfare-admin .apfare-section-divider span {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--apfare-stone);
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+}
+
+.wrap.apfare-admin .apfare-section-divider hr {
+    flex: 1;
+    border: none;
+    border-top: 1px solid var(--apfare-border-med);
+    margin: 0;
+}
+
+/* ── Migration Tools specifics ───────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-migrate-summary.widefat {
+    width: auto;
+    margin-bottom: 16px;
+}
+
+.wrap.apfare-admin .apfare-migrate-summary th,
+.wrap.apfare-admin .apfare-migrate-summary td {
+    text-align: center;
+    padding: 8px 20px;
+}
+
+.wrap.apfare-admin .apfare-migration-stat-grid {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    max-width: 360px;
+}
+
+.wrap.apfare-admin .apfare-migration-stat {
+    flex: 1;
+    background: var(--apfare-paper);
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 5px;
+    padding: 10px 12px;
+    text-align: center;
+}
+
+.wrap.apfare-admin .apfare-migration-stat .n {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--apfare-ink);
+    display: block;
+    line-height: 1.2;
+}
+
+.wrap.apfare-admin .apfare-migration-stat .l {
+    font-size: 9px;
+    color: var(--apfare-stone);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ── Action links in tables ──────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-action-edit {
+    color: var(--apfare-verdant);
+    font-weight: 500;
+    font-size: 11px;
+}
+
+.wrap.apfare-admin .apfare-action-edit:hover {
+    color: #243d33;
+}
+
+.wrap.apfare-admin .apfare-action-delete {
+    color: #b33;
+    font-size: 11px;
+}
+
+/* ── Member edit save bar ────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-save-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--apfare-border-med);
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+
+.wrap.apfare-admin .apfare-save-bar .apfare-ref-meta {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--apfare-stone);
+    font-family: 'Inter', sans-serif;
+}
+
+/* ── Checkbox rows ───────────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin input[type="checkbox"] {
+    accent-color: var(--apfare-verdant);
+}
+
+/* ── Navigation tabs (Migration Tools) ──────────────────────────────────────── */
+
+.wrap.apfare-admin .nav-tab-wrapper {
+    border-bottom-color: var(--apfare-border-med);
+    background: transparent;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.wrap.apfare-admin .nav-tab {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--apfare-stone);
+    border-color: transparent;
+    background: transparent;
+    margin-bottom: -1px;
+}
+
+.wrap.apfare-admin .nav-tab:hover {
+    color: var(--apfare-ink);
+    background: transparent;
+}
+
+.wrap.apfare-admin .nav-tab-active,
+.wrap.apfare-admin .nav-tab-active:hover {
+    color: var(--apfare-verdant);
+    border-bottom-color: var(--apfare-verdant);
+    background: transparent;
+}
+
+/* ── Upgrade badge (Unlimited) ───────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-unlimited-badge {
+    display: inline-block;
+    background: var(--apfare-amber);
+    color: #fff;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ── Tab content padding ─────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-tab-content {
+    padding-top: 18px;
+}
+
+/* ── Hide the WordPress native Help button ───────────────────────────────────
+   Our plugin header provides a Help button that opens the same panel.
+   Hiding the native WP button prevents duplication. Loaded only on
+   AncestorPress screens via enqueue_brand_styles(). */
+#contextual-help-link-wrap {
+    display: none !important;
+}
+
+/* ── Section cards ────────────────────────────────────────────────────────────
+   Clean white bordered cards. Section headings (.apfare-section-heading) sit
+   above the card as plain h2 elements - no Verdant header bar inside the card.
+   Postboxes (Edit Member etc.) keep their Verdant header treatment separately. */
+
+.wrap.apfare-admin .apfare-section-card {
+    background: var(--apfare-white);
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.wrap.apfare-admin .apfare-table-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.wrap.apfare-admin .apfare-section-heading {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--apfare-ink);
+    letter-spacing: -0.02em;
+    margin: 20px 0 10px;
+}
+
+.wrap.apfare-admin .apfare-section-card .form-table {
+    margin: 0;
+}
+
+.wrap.apfare-admin .apfare-section-card .form-table th {
+    padding-left: 0;
+    width: 160px;
+}
+
+.wrap.apfare-admin .apfare-section-card .form-table tr {
+    border-bottom: 1px solid rgba(26,26,24,0.06);
+}
+
+.wrap.apfare-admin .apfare-section-card .form-table tr:last-child {
+    border-bottom: none;
+}
+
+/* ── Intro card (icon + description) ─────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-intro-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--apfare-white);
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+}
+
+.wrap.apfare-admin .apfare-intro-icon {
+    width: 52px;
+    height: 52px;
+    background: var(--apfare-verdant);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.wrap.apfare-admin .apfare-intro-card p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--apfare-stone);
+    line-height: 1.6;
+}
+
+/* ── Stacked field layout ────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-field-group {
+    margin-bottom: 18px;
+}
+
+.wrap.apfare-admin .apfare-field-group:last-of-type {
+    margin-bottom: 0;
+}
+
+.wrap.apfare-admin .apfare-field-label {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--apfare-ink);
+    margin-bottom: 6px;
+}
+
+.wrap.apfare-admin .apfare-field-input {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    padding: 7px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 4px;
+    background: var(--apfare-white);
+    color: var(--apfare-ink);
+}
+
+.wrap.apfare-admin .apfare-field-input:focus {
+    border-color: var(--apfare-verdant);
+    box-shadow: 0 0 0 2px rgba(47,74,63,0.15);
+    outline: none;
+}
+
+.wrap.apfare-admin input.apfare-file-input {
+    display: block;
+    max-width: 480px;
+    padding: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 4px;
+    background: var(--apfare-white);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.wrap.apfare-admin .apfare-field-desc {
+    font-size: 11px;
+    color: var(--apfare-stone);
+    margin: 5px 0 0;
+}
+
+/* ── Button with icon ────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-btn-upload {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* ── Tips card ────────────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-tips-card {
+    background: var(--apfare-paper);
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-top: 16px;
+}
+
+.wrap.apfare-admin .apfare-tips-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.wrap.apfare-admin .apfare-tips-circle-i {
+    width: 22px;
+    height: 22px;
+    background: var(--apfare-verdant);
+    color: var(--apfare-paper);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.wrap.apfare-admin .apfare-tips-card-title {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--apfare-ink);
+    letter-spacing: -0.01em;
+}
+
+.wrap.apfare-admin .apfare-tips-check-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wrap.apfare-admin .apfare-tips-check-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    font-size: 12px;
+    color: var(--apfare-stone);
+    margin-bottom: 7px;
+    line-height: 1.5;
+}
+
+.wrap.apfare-admin .apfare-tips-check-list li::before {
+    content: '\2713';
+    color: var(--apfare-verdant);
+    font-weight: 700;
+    font-size: 11px;
+    flex-shrink: 0;
+}
+
+/* ── Nav tabs: increase specificity to override WP defaults ──────────────── */
+
+#wpbody .wrap.apfare-admin .nav-tab-wrapper .nav-tab-active,
+#wpbody .wrap.apfare-admin .nav-tab-wrapper .nav-tab-active:hover {
+    color: var(--apfare-verdant);
+    border-bottom: 2px solid var(--apfare-verdant);
+    background: transparent;
+    outline: none;
+}
+
+/* ── All Members filter bar ──────────────────────────────────────────────── */
+
+.wrap.apfare-admin form.apfare-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--apfare-white);
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 5px;
+    margin-bottom: 8px !important;
+}
+
+.wrap.apfare-admin form.apfare-filter-bar select,
+.wrap.apfare-admin form.apfare-filter-bar input[type="search"],
+.wrap.apfare-admin form.apfare-filter-bar input[type="text"] {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    padding: 5px 9px;
+    border-color: var(--apfare-border-med);
+    background: var(--apfare-paper);
+    color: var(--apfare-ink);
+    border-radius: 4px;
+}
+
+/* ── Charts: table inside section card ───────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-section-card .wp-list-table.widefat {
+    border: none;
+    border-radius: 0;
+    margin: 0;
+}
+
+/* ── Filter card ─────────────────────────────────────────────────────────────
+   Replaces the old .apfare-filter-bar. Labels sit above each field. */
+
+.wrap.apfare-admin .apfare-filter-card {
+    background: var(--apfare-white);
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.wrap.apfare-admin .apfare-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.wrap.apfare-admin .apfare-filter-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--apfare-ink);
+    font-family: 'Inter', sans-serif;
+}
+
+.wrap.apfare-admin .apfare-filter-field select {
+    min-width: 200px;
+    padding: 7px 10px;
+    font-size: 12px;
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 4px;
+    font-family: 'Inter', sans-serif;
+    background: var(--apfare-white);
+    color: var(--apfare-ink);
+}
+
+.wrap.apfare-admin .apfare-filter-search {
+    flex: 1;
+}
+
+.wrap.apfare-admin .apfare-search-wrap {
+    position: relative;
+}
+
+.wrap.apfare-admin .apfare-search-wrap svg {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--apfare-stone);
+    pointer-events: none;
+}
+
+.wrap.apfare-admin .apfare-search-wrap input {
+    width: 100%;
+    padding: 7px 10px 7px 30px;
+    font-size: 12px;
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 4px;
+    font-family: 'Inter', sans-serif;
+    background: var(--apfare-white);
+    color: var(--apfare-ink);
+    box-sizing: border-box;
+}
+
+.wrap.apfare-admin .apfare-filter-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    height: auto !important;
+    line-height: 1.4 !important;
+}
+
+/* ── Count row ───────────────────────────────────────────────────────────────
+   Icon circle + "X found" summary line. */
+
+.wrap.apfare-admin .apfare-count-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.wrap.apfare-admin .apfare-count-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(47, 74, 63, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--apfare-verdant);
+}
+
+.wrap.apfare-admin .apfare-count-strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--apfare-ink);
+    font-family: 'Inter', sans-serif;
+}
+
+.wrap.apfare-admin .apfare-count-sub {
+    font-size: 12px;
+    color: var(--apfare-stone);
+    margin-left: 6px;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ── Page title action button (primary style) ────────────────────────────── */
+
+.wrap.apfare-admin a.page-title-action.apfare-btn-primary {
+    background: var(--apfare-verdant);
+    border: 1px solid var(--apfare-verdant);
+    color: var(--apfare-paper);
+    text-shadow: none;
+    box-shadow: none;
+    border-radius: 4px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    vertical-align: middle;
+}
+
+.wrap.apfare-admin a.page-title-action.apfare-btn-primary:hover {
+    background: #243d33;
+    border-color: #243d33;
+    color: var(--apfare-paper);
+}
+
+/* ── Options cards ───────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-options-card {
+    background: var(--apfare-white);
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.wrap.apfare-admin .apfare-options-section-title {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--apfare-ink);
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--apfare-border);
+}
+
+.wrap.apfare-admin .apfare-options-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--apfare-border);
+    gap: 20px;
+}
+
+.wrap.apfare-admin .apfare-options-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.wrap.apfare-admin .apfare-options-label-wrap {
+    flex: 1;
+    min-width: 0;
+}
+
+.wrap.apfare-admin .apfare-options-label {
+    font-size: 13px;
+    color: var(--apfare-ink);
+    font-family: 'Inter', sans-serif;
+    display: block;
+}
+
+.wrap.apfare-admin .apfare-options-desc {
+    font-size: 11px;
+    color: var(--apfare-stone);
+    margin-top: 3px;
+    display: block;
+    line-height: 1.5;
+}
+
+/* ── Toggle switch ───────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-toggle {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.wrap.apfare-admin .apfare-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+
+.wrap.apfare-admin .apfare-toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #ccc;
+    border-radius: 24px;
+    transition: background 0.25s;
+}
+
+.wrap.apfare-admin .apfare-toggle-slider::before {
+    position: absolute;
+    content: '';
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.25s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.wrap.apfare-admin .apfare-toggle input:checked + .apfare-toggle-slider {
+    background: var(--apfare-verdant);
+}
+
+.wrap.apfare-admin .apfare-toggle input:checked + .apfare-toggle-slider::before {
+    transform: translateX(20px);
+}
+
+.wrap.apfare-admin .apfare-toggle input:focus + .apfare-toggle-slider {
+    box-shadow: 0 0 0 2px rgba(47, 74, 63, 0.3);
+}
+
+/* ── Shortcode reference rows ─────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-shortcode-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--apfare-border);
+}
+
+.wrap.apfare-admin .apfare-shortcode-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.wrap.apfare-admin .apfare-shortcode-label {
+    font-size: 12px;
+    color: var(--apfare-stone);
+    min-width: 200px;
+    font-family: 'Inter', sans-serif;
+}
+
+.wrap.apfare-admin .apfare-shortcode-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+}
+
+.wrap.apfare-admin input.apfare-shortcode-input {
+    flex: 1;
+    font-family: monospace;
+    font-size: 12px;
+    padding: 6px 10px;
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 4px;
+    background: var(--apfare-paper);
+    color: var(--apfare-ink);
+    cursor: text;
+}
+
+.wrap.apfare-admin .apfare-copy-btn {
+    background: transparent;
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 4px;
+    padding: 5px 7px;
+    cursor: pointer;
+    color: var(--apfare-stone);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+}
+
+.wrap.apfare-admin .apfare-copy-btn:hover {
+    border-color: var(--apfare-verdant);
+    color: var(--apfare-verdant);
+}
+
+/* ── Freemius page header (appears via admin_notices) ─────────────────────── */
+
+.apfare-freemius-header {
+    --apfare-ink:     #1A1A18;
+    --apfare-paper:   #F4F2EC;
+    --apfare-verdant: #2F4A3F;
+    --apfare-stone:   #6B6E6C;
+    --apfare-amber:   #C4831A;
+    margin: -5px -20px 0;
+}
+
+.apfare-freemius-header .apfare-plugin-header {
+    width: 100%;
+    margin: 0;
+}
+
+/* ── Dashboard ────────────────────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-dashboard-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.wrap.apfare-admin .apfare-dashboard-title {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--apfare-ink);
+    letter-spacing: -0.03em;
+    margin: 0;
+}
+
+.wrap.apfare-admin .apfare-btn-lg {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 20px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    height: auto !important;
+    line-height: 1.4 !important;
+}
+
+/* Tree overview card */
+.wrap.apfare-admin .apfare-tree-overview-card {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.wrap.apfare-admin .apfare-tree-overview-identity {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    flex: 2;
+}
+
+.wrap.apfare-admin .apfare-tree-overview-identity > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.wrap.apfare-admin .apfare-tree-overview-name {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 17px;
+    color: var(--apfare-ink);
+    letter-spacing: -0.02em;
+    font-weight: 700;
+}
+
+.wrap.apfare-admin .apfare-tree-overview-date {
+    font-size: 11px;
+    color: var(--apfare-stone);
+    font-family: 'Inter', sans-serif;
+}
+
+.wrap.apfare-admin .apfare-tree-overview-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 20px 24px;
+    border-left: 1px solid var(--apfare-border);
+    flex: 1;
+}
+
+.wrap.apfare-admin .apfare-tree-overview-shortcode {
+    flex: 2.5;
+}
+
+.wrap.apfare-admin .apfare-stat-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--apfare-stone);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: 'Inter', sans-serif;
+}
+
+.wrap.apfare-admin .apfare-stat-number {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--apfare-ink);
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+/* Dashboard two-column grid */
+.wrap.apfare-admin .apfare-dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+/* Quick start steps */
+.wrap.apfare-admin .apfare-quickstart-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 0;
+    font-size: 13px;
+    color: var(--apfare-ink);
+    line-height: 1.5;
+}
+
+.wrap.apfare-admin .apfare-step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--apfare-paper);
+    border: 1px solid var(--apfare-border-med);
+    color: var(--apfare-stone);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Inter', sans-serif;
+}
+
+.wrap.apfare-admin .apfare-quickstart-divider {
+    height: 1px;
+    background: var(--apfare-border);
+    margin: 0;
+}
+
+.wrap.apfare-admin .apfare-doc-link {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--apfare-verdant);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.wrap.apfare-admin .apfare-doc-link:hover {
+    text-decoration: underline;
+    color: var(--apfare-verdant);
+}
+
+/* Quick actions */
+.wrap.apfare-admin .apfare-quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.wrap.apfare-admin .apfare-quick-action-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 8px;
+    background: var(--apfare-paper);
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 11px;
+    color: var(--apfare-ink);
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    text-align: center;
+    transition: all 0.15s;
+}
+
+.wrap.apfare-admin .apfare-quick-action-btn svg {
+    color: var(--apfare-verdant);
+}
+
+.wrap.apfare-admin .apfare-quick-action-btn:hover {
+    background: var(--apfare-white);
+    border-color: var(--apfare-verdant);
+    color: var(--apfare-verdant);
+}
+
+/* Tip box inside Quick actions */
+.wrap.apfare-admin .apfare-tip-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--apfare-paper);
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--apfare-stone);
+    line-height: 1.6;
+}
+
+.wrap.apfare-admin .apfare-tip-box .apfare-tips-circle-i {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.wrap.apfare-admin .apfare-tip-box p {
+    margin: 0;
+}
+
+.wrap.apfare-admin .apfare-tip-box a {
+    color: var(--apfare-verdant);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+/* ── All Trees enhancements ──────────────────────────────────────────────── */
+
+.wrap.apfare-admin .apfare-tree-badges {
+    display: flex;
+    gap: 6px;
+    margin-top: 5px;
+}
+
+.wrap.apfare-admin .apfare-tree-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--apfare-stone);
+    background: var(--apfare-paper);
+    border: 1px solid var(--apfare-border);
+    border-radius: 10px;
+    padding: 2px 7px;
+    font-family: 'Inter', sans-serif;
+}
+
+.wrap.apfare-admin .apfare-status-active {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--apfare-verdant);
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+}
+
+.wrap.apfare-admin .apfare-info-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--apfare-stone);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+}
+
+/* ── Two-column form grid (Charts, Edit Member) ─────────────────────────────
+   Responsive: single column below 640px, two/three columns above. */
+
+.wrap.apfare-admin .apfare-form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 32px;
+    align-items: start;
+}
+
+.wrap.apfare-admin .apfare-form-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0 24px;
+    align-items: start;
+}
+
+.wrap.apfare-admin .apfare-form-col {
+    min-width: 0;
+}
+
+/* form-table inside a grid column - remove WP's min-width so it fits */
+.wrap.apfare-admin .apfare-form-col .form-table {
+    width: 100%;
+}
+
+.wrap.apfare-admin .apfare-form-col .form-table th {
+    width: auto;
+    padding-left: 0;
+    padding-right: 12px;
+}
+
+/* Row spanning - for fields that should take full width */
+.wrap.apfare-admin .apfare-col-span-2 {
+    grid-column: span 2;
+}
+
+/* Responsive collapse */
+@media (max-width: 720px) {
+    .wrap.apfare-admin .apfare-form-grid-2,
+    .wrap.apfare-admin .apfare-form-grid-3 {
+        grid-template-columns: 1fr;
+    }
+    .wrap.apfare-admin .apfare-col-span-2 {
+        grid-column: span 1;
+    }
+}
+
+/* Fieldset-style group within a postbox - replaces form-table rows */
+.wrap.apfare-admin .apfare-field-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(26,26,24,0.06);
+    font-size: 13px;
+}
+
+.wrap.apfare-admin .apfare-field-row:last-child {
+    border-bottom: none;
+}
+
+.wrap.apfare-admin .apfare-field-row-label {
+    flex: 0 0 160px;
+    font-weight: 500;
+    color: var(--apfare-ink);
+    padding-top: 6px;
+    font-family: 'Inter', sans-serif;
+}
+
+.wrap.apfare-admin .apfare-field-row-control {
+    flex: 1;
+    min-width: 0;
+}
+
+.wrap.apfare-admin .apfare-field-row-control input[type="text"],
+.wrap.apfare-admin .apfare-field-row-control input[type="number"],
+.wrap.apfare-admin .apfare-field-row-control select {
+    width: 100%;
+    max-width: 360px;
+}
+
+/* Compact checkbox row */
+.wrap.apfare-admin .apfare-check-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--apfare-ink);
+    cursor: pointer;
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+.wrap.apfare-admin .apfare-check-label:last-child {
+    margin-bottom: 0;
+}
+
+.wrap.apfare-admin .apfare-check-label input[type="checkbox"] {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+    .wrap.apfare-admin .apfare-field-row {
+        flex-direction: column;
+        gap: 4px;
+    }
+    .wrap.apfare-admin .apfare-field-row-label {
+        flex: none;
+        padding-top: 0;
+    }
+}
+
+/* ── One-Name Studies additions (on top of the ported suite standard) ─────── */
+
+/* Plain h1 on study pages gets the display treatment too. */
+.wrap.apfare-admin h1 {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: var(--apfare-ink);
+    letter-spacing: -0.03em;
+}
+
+/* Sub-view links (Distribution: Table | Map | Assign). */
+.wrap.apfare-admin .subsubsub a {
+    color: var(--apfare-stone);
+    font-family: 'Inter', sans-serif;
+}
+
+.wrap.apfare-admin .subsubsub a.current {
+    color: var(--apfare-verdant);
+    font-weight: 600;
+}
+
+/* Add study: primary action. */
+.wrap.apfare-admin a.page-title-action {
+    background: var(--apfare-verdant);
+    border: 1px solid var(--apfare-verdant);
+    color: var(--apfare-paper);
+    text-shadow: none;
+    box-shadow: none;
+    border-radius: 4px;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+}
+
+.wrap.apfare-admin a.page-title-action:hover {
+    background: #243d33;
+    border-color: #243d33;
+    color: var(--apfare-paper);
+}
+
+/* Occurrence entry grid inherits the brand type + colours. */
+.wrap.apfare-admin .apfare-occ-grid label {
+    font-family: 'Inter', sans-serif;
+    color: var(--apfare-ink);
+}
+
+.wrap.apfare-admin .apfare-occ-grid .description {
+    color: var(--apfare-stone);
+}
+
+/* Variant/deviant badges recoloured to the palette. */
+.wrap.apfare-admin .apfare-badge-variant {
+    background: rgba(47, 74, 63, 0.12);
+    color: var(--apfare-verdant);
+}
+
+.wrap.apfare-admin .apfare-badge-deviant {
+    background: rgba(196, 131, 26, 0.14);
+    color: #7a5410;
+}
+
+.wrap.apfare-admin .apfare-delete-link {
+    color: #b33;
+}
+
+/* Import guide steps (inside the tips card). */
+.wrap.apfare-admin .apfare-guide-steps {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.wrap.apfare-admin .apfare-guide-steps li {
+    font-size: 12px;
+    color: var(--apfare-stone);
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.wrap.apfare-admin .apfare-guide-steps li strong {
+    color: var(--apfare-ink);
+}

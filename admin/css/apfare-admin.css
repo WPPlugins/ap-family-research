@@ -1,0 +1,573 @@
+/**
+ * AP Family Research - Admin Styles (plugin-specific)
+ *
+ * Scaffold: the station placeholder cards. The AncestorPress brand system
+ * (variables, header strip, buttons, tables) lives in apfare-admin-brand.css;
+ * this file holds only what is specific to the Research workbench screens.
+ */
+
+.apfare-admin .apfare-tabs {
+    margin-bottom: 20px;
+}
+
+.apfare-admin .apfare-card {
+    background: var(--apfare-white);
+    border: 1px solid var(--apfare-border);
+    border-radius: 6px;
+    padding: 24px 28px;
+    max-width: 760px;
+}
+
+.apfare-admin .apfare-card h2 {
+    margin-top: 0;
+}
+
+.apfare-admin .apfare-scaffold-note {
+    color: var(--apfare-stone);
+    border-top: 1px solid var(--apfare-border);
+    padding-top: 12px;
+    margin-bottom: 0;
+}
+
+/* ── Capture (Inbox station) ───────────────────────────────────────────── */
+
+.apfare-admin .apfare-capture-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.apfare-admin .apfare-capture-row .apfare-card {
+    flex: 1 1 320px;
+    max-width: none;
+}
+
+.apfare-admin .apfare-quick-capture .apfare-capture-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--apfare-verdant);
+    color: #fff;
+    border-radius: 8px;
+    padding: 18px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 44px; /* comfortable touch target */
+}
+
+.apfare-admin .apfare-quick-capture .apfare-capture-button:focus-within {
+    outline: 2px solid var(--apfare-amber);
+    outline-offset: 2px;
+}
+
+.apfare-admin .apfare-quick-capture .apfare-capture-button input[type="file"] {
+    /* Visually hidden, still focusable/announced. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.apfare-admin .apfare-quick-capture .dashicons {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+}
+
+.apfare-admin .apfare-inbox-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.apfare-admin .apfare-inbox-filed-count {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--apfare-stone);
+}
+
+.apfare-admin .apfare-inbox-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.apfare-admin .apfare-inbox-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    max-width: none;
+    padding: 16px;
+}
+
+.apfare-admin .apfare-item-thumb {
+    flex: 0 0 120px;
+    position: relative;
+}
+
+.apfare-admin .apfare-item-thumb img {
+    max-width: 120px;
+    height: auto;
+    border-radius: 4px;
+    display: block;
+}
+
+.apfare-admin .apfare-item-fileicon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 90px;
+    background: var(--apfare-paper);
+    border: 1px solid var(--apfare-border);
+    border-radius: 4px;
+}
+
+.apfare-admin .apfare-item-fileicon .dashicons {
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
+    color: var(--apfare-stone);
+}
+
+.apfare-admin .apfare-item-multi {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    background: var(--apfare-ink);
+    color: #fff;
+    font-size: 11px;
+    border-radius: 3px;
+    padding: 1px 6px;
+}
+
+.apfare-admin .apfare-item-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.apfare-admin .apfare-item-meta {
+    display: block;
+    color: var(--apfare-stone);
+    font-size: 12px;
+    margin: 2px 0 10px;
+}
+
+.apfare-admin .apfare-triage-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.apfare-admin .apfare-triage-form input[type="text"] {
+    flex: 1 1 160px;
+    min-width: 120px;
+}
+
+.apfare-admin .apfare-item-actions {
+    flex: 0 0 auto;
+}
+
+.apfare-admin .apfare-pagination {
+    margin: 12px 0;
+    display: flex;
+    gap: 6px;
+}
+
+.apfare-admin .apfare-pagination a,
+.apfare-admin .apfare-pagination .apfare-page-current {
+    padding: 4px 10px;
+    border: 1px solid var(--apfare-border-med);
+    border-radius: 4px;
+    text-decoration: none;
+}
+
+.apfare-admin .apfare-page-current {
+    background: var(--apfare-verdant);
+    color: #fff;
+    border-color: var(--apfare-verdant);
+}
+
+/* ── Artefact store (WP2) ──────────────────────────────────────────────── */
+
+.apfare-admin .apfare-store-filters {
+    display: flex;
+    gap: 14px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    max-width: none;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+}
+
+.apfare-admin .apfare-store-filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--apfare-stone);
+}
+
+.apfare-admin .apfare-store-filters label:has(input[type="checkbox"]) {
+    flex-direction: row;
+    align-items: center;
+}
+
+.apfare-admin .apfare-detail-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.apfare-admin .apfare-detail-media {
+    flex: 1 1 340px;
+    max-width: none;
+}
+
+.apfare-admin .apfare-detail-media img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+}
+
+.apfare-admin .apfare-detail-forms {
+    flex: 1 1 420px;
+    min-width: 0;
+}
+
+.apfare-admin .apfare-detail-forms .apfare-card {
+    max-width: none;
+    margin-bottom: 16px;
+}
+
+.apfare-admin .apfare-mills {
+    border: 1px solid var(--apfare-border);
+    border-radius: 6px;
+    padding: 4px 14px 10px;
+    margin: 14px 0;
+}
+
+.apfare-admin .apfare-mills legend {
+    font-size: 12px;
+    color: var(--apfare-stone);
+    padding: 0 6px;
+}
+
+.apfare-admin .apfare-provenance {
+    display: block;
+    font-size: 12px;
+    color: var(--apfare-stone);
+    margin-top: 4px;
+}
+
+.apfare-admin .apfare-refile {
+    margin-left: 12px;
+}
+
+.apfare-admin .apfare-person-links li,
+.apfare-admin .apfare-person-results li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 4px 0;
+}
+
+.apfare-admin .apfare-inline-form {
+    display: inline;
+}
+
+.apfare-admin .apfare-badge {
+    font-size: 11px;
+    border-radius: 3px;
+    padding: 1px 7px;
+}
+
+.apfare-admin .apfare-person-search {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* ── Questions (WP3) ───────────────────────────────────────────────────── */
+
+.apfare-admin .apfare-new-question {
+    max-width: none;
+    margin-bottom: 20px;
+}
+
+.apfare-admin .apfare-new-question form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.apfare-admin .apfare-new-question input[name="title"] {
+    flex: 1 1 320px;
+}
+
+/* Brick wall = the SAME question object, elevated presentation only. */
+.apfare-admin .apfare-brick-wall {
+    border-left: 4px solid var(--apfare-amber);
+    background: #fdf8ef;
+}
+
+.apfare-admin .apfare-badge-wall {
+    background: var(--apfare-amber);
+    color: #fff;
+}
+
+.apfare-admin .apfare-badge-conjecture {
+    background: var(--apfare-stone);
+    color: #fff;
+}
+
+.apfare-admin .apfare-wall-banner {
+    max-width: none;
+    padding: 12px 18px;
+    margin-bottom: 16px;
+}
+
+/* Evidence stances: contradicts/negative are first-class - as visible as
+   supports, just differently coloured. Never dimmed, never hidden. */
+.apfare-admin .apfare-badge-supports {
+    background: var(--apfare-verdant);
+    color: #fff;
+}
+
+.apfare-admin .apfare-badge-contradicts {
+    background: #8a2f2f;
+    color: #fff;
+}
+
+.apfare-admin .apfare-badge-neutral {
+    background: var(--apfare-stone);
+    color: #fff;
+}
+
+.apfare-admin .apfare-badge-class {
+    background: transparent;
+    border: 1px solid var(--apfare-border-med);
+    color: var(--apfare-ink);
+}
+
+.apfare-admin .apfare-badge-location {
+    background: transparent;
+    border: 1px solid var(--apfare-border-med);
+    color: var(--apfare-stone);
+}
+
+.apfare-admin .apfare-evidence-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--apfare-border);
+}
+
+.apfare-admin .apfare-plan-steps {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+}
+
+.apfare-admin .apfare-plan-steps li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 4px 0;
+}
+
+.apfare-admin .apfare-step-done .apfare-step-text {
+    text-decoration: line-through;
+    color: var(--apfare-stone);
+}
+
+.apfare-admin .apfare-step-toggle .dashicons {
+    color: var(--apfare-verdant);
+}
+
+.apfare-admin .apfare-add-step {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.apfare-admin .apfare-add-step input[name="description"] {
+    flex: 1 1 240px;
+}
+
+/* ── Research log (WP4) ────────────────────────────────────────────────── */
+
+.apfare-admin .apfare-log-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.apfare-admin .apfare-log-form input[type="text"] {
+    flex: 1 1 200px;
+}
+
+.apfare-admin .apfare-log-date-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.apfare-admin .apfare-result-picker {
+    display: inline-flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.apfare-admin .apfare-result-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.apfare-admin .apfare-log-table .apfare-log-col-date {
+    width: 130px;
+    white-space: nowrap;
+}
+
+.apfare-admin .apfare-log-table .apfare-item-meta {
+    display: block;
+}
+
+/* Result badges: negative is FIRST-CLASS - a solid, prominent badge with
+   the same visual weight as found. Deliberately NOT error red: a nil
+   result is a finding, not a failure. Never dimmed, never hidden. */
+.apfare-admin .apfare-badge-result-found {
+    background: var(--apfare-verdant);
+    color: #fff;
+}
+
+.apfare-admin .apfare-badge-result-partial {
+    background: var(--apfare-stone);
+    color: #fff;
+}
+
+.apfare-admin .apfare-badge-result-negative {
+    background: var(--apfare-ink);
+    color: #fff;
+    border-left: 3px solid var(--apfare-amber);
+    font-weight: 600;
+}
+
+.apfare-admin .apfare-badge-auto {
+    background: transparent;
+    border: 1px dashed var(--apfare-border-med);
+    color: var(--apfare-stone);
+}
+
+.apfare-admin .apfare-log-auto td {
+    color: #3c434a;
+}
+
+.apfare-admin .apfare-overlap-list {
+    margin: 6px 0 0;
+}
+
+/* ── Tasks (WP4) ───────────────────────────────────────────────────────── */
+
+.apfare-admin .apfare-task-list {
+    margin-bottom: 20px;
+}
+
+.apfare-admin .apfare-task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    max-width: 760px;
+    padding: 10px 16px;
+    margin-bottom: 8px;
+}
+
+/* ── Promote (WP5 - the one-way valve) ─────────────────────────────────── */
+
+.apfare-admin .apfare-promote-card {
+    border-left: 4px solid var(--apfare-verdant);
+}
+
+.apfare-admin .apfare-promote-card select {
+    margin-right: 10px;
+}
+
+/* ── Export (WP6) ──────────────────────────────────────────────────────── */
+
+.apfare-admin .apfare-export-item {
+    flex: 1 1 340px;
+    max-width: none;
+}
+
+.apfare-admin .apfare-export-item h3 {
+    margin-top: 0;
+}
+
+/* ── Import (mapping table) ────────────────────────────────────────────── */
+
+.apfare-admin .apfare-mapping-table {
+    margin: 12px 0;
+}
+
+.apfare-admin .apfare-mapping-samples {
+    color: var(--apfare-stone);
+    font-size: 12px;
+    word-break: break-word;
+}
+
+/* ── Responsive: quick capture is a first-class phone flow ─────────────── */
+
+@media screen and (max-width: 782px) {
+    .apfare-admin .apfare-capture-row {
+        flex-direction: column;
+    }
+
+    .apfare-admin .apfare-inbox-item {
+        flex-wrap: wrap;
+    }
+
+    .apfare-admin .apfare-item-thumb {
+        flex-basis: 80px;
+    }
+
+    .apfare-admin .apfare-item-thumb img,
+    .apfare-admin .apfare-item-fileicon {
+        width: 80px;
+    }
+
+    .apfare-admin .apfare-item-actions {
+        flex-basis: 100%;
+        text-align: right;
+    }
+
+    .apfare-admin .apfare-quick-capture .apfare-capture-button {
+        padding: 22px 20px;
+        font-size: 17px;
+    }
+
+    .apfare-admin .apfare-triage-form input[type="text"],
+    .apfare-admin .apfare-triage-form select,
+    .apfare-admin .apfare-triage-form button {
+        flex: 1 1 100%;
+        min-height: 40px;
+    }
+}
+
