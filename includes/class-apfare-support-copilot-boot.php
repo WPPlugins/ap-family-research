@@ -79,6 +79,12 @@ class APFARE_Support_Copilot_Boot {
 			'capability_check'    => array( __CLASS__, 'user_can' ),
 			'freemius_install_id' => array( __CLASS__, 'freemius_install_id' ),
 			'activation_url'      => array( __CLASS__, 'activation_url' ),
+			// The AncestorPress standard: the site's own AI answers wherever one is
+			// connected in WordPress (Settings > Connectors); the support service
+			// answers only where none is.
+			'local_ai'            => array( __CLASS__, 'local_ai' ),
+			'local_ai_available'  => array( __CLASS__, 'local_ai_available' ),
+			'connectors_url'      => array( __CLASS__, 'connectors_url' ),
 			'is_plugin_screen'    => array( __CLASS__, 'is_apfare_screen' ),
 			'settings_keys'       => array(
 				'apfare_db_rev',
@@ -174,6 +180,78 @@ class APFARE_Support_Copilot_Boot {
 			return (string) $fs->get_activation_url();
 		}
 		return '';
+	}
+
+	/**
+	 * Local answering on the site's own AI: one reply from the WordPress core AI
+	 * Client (Settings > Connectors), at the customer's own cost. The module
+	 * supplies only this plugin's documentation and the administrator's question;
+	 * nothing here reads Freemius, a token, a licence or any of this plugin's
+	 * data, and it uses no AI code of this plugin's own, so it is the same in
+	 * every build. The AncestorPress standard (1 Oct 2026): the customer's AI
+	 * answers wherever one is connected; the support service answers only where
+	 * none is.
+	 *
+	 * @param  string $system System prompt.
+	 * @param  string $user   User prompt.
+	 * @param  array  $opts   max_tokens.
+	 * @return string|\WP_Error
+	 */
+	public static function local_ai( $system, $user, array $opts = array() ) {
+		if ( ! function_exists( 'wp_ai_client_prompt' ) ) {
+			return new \WP_Error( 'apfare_copilot_unavailable', __( 'The WordPress AI Client is not available on this site.', 'ap-family-research' ) );
+		}
+		$max_tokens = isset( $opts['max_tokens'] ) ? (int) $opts['max_tokens'] : 1400;
+		$system     = (string) $system;
+		try {
+			// A combined prompt is the baseline every provider honours; a separate
+			// system instruction is preferred where the client supports it. The
+			// builder resolves methods via __call, so it is probed by calling inside
+			// try/catch - method_exists() reports false for magic methods.
+			$builder = wp_ai_client_prompt( '' === $system ? $user : $system . "\n\n" . $user )->using_max_tokens( $max_tokens );
+			if ( '' !== $system ) {
+				try {
+					$b2 = wp_ai_client_prompt( $user )->using_max_tokens( $max_tokens )->using_system_instruction( $system );
+					if ( is_object( $b2 ) ) {
+						$builder = $b2;
+					}
+				} catch ( \Throwable $e ) {
+					unset( $e );
+				}
+			}
+			$text = $builder->generate_text();
+			return is_wp_error( $text ) ? $text : (string) $text;
+		} catch ( \Throwable $e ) {
+			return new \WP_Error( 'apfare_copilot_failed', __( 'The site AI provider could not produce a reply.', 'ap-family-research' ) );
+		}
+	}
+
+	/**
+	 * Whether the WordPress core AI Client has a provider that can generate text
+	 * right now. The client ships with WordPress 7.0; on older sites this is false
+	 * and the support service answers.
+	 *
+	 * @return bool
+	 */
+	public static function local_ai_available() {
+		if ( ! function_exists( 'wp_ai_client_prompt' ) ) {
+			return false;
+		}
+		try {
+			return (bool) wp_ai_client_prompt( 'test' )->is_supported_for_text_generation();
+		} catch ( \Throwable $e ) {
+			return false;
+		}
+	}
+
+	/**
+	 * Where an administrator connects an AI provider: Settings > Connectors from
+	 * WordPress 7.0, the general Settings screen before it.
+	 *
+	 * @return string
+	 */
+	public static function connectors_url() {
+		return admin_url( function_exists( 'wp_get_connectors' ) ? 'options-connectors.php' : 'options-general.php' );
 	}
 
 	/**
@@ -316,7 +394,7 @@ class APFARE_Support_Copilot_Boot {
 		}
 
 		if ( ! $copilot->is_configured() ) {
-			echo '<div class="notice notice-info inline"><p>' . esc_html__( 'This site is not yet authorised for support answers. Connect it through the optional Freemius opt-in to switch on free monthly answers automatically, or paste a support token below. Either way, the Help button still opens with setup guidance.', 'ap-family-research' ) . '</p></div>';
+			echo '<div class="notice notice-info inline"><p>' . esc_html__( 'The assistant has no way to answer yet. Connect an AI provider in WordPress (Settings > Connectors) and it answers on your own AI, or connect this site to the AncestorPress support service through the optional Freemius opt-in for a few free answers a month. Either way, the Help button still opens with setup guidance.', 'ap-family-research' ) . '</p></div>';
 		}
 
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
@@ -369,7 +447,7 @@ class APFARE_Support_Copilot_Boot {
 	 * @return array Field name => sanitised value.
 	 */
 	private static function posted_settings() {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- called from handle_save() after check_admin_referer().
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Called from handle_save() after check_admin_referer().
 		$fields = array(
 			'bwdsc_settings_nonce'   => isset( $_POST['bwdsc_settings_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['bwdsc_settings_nonce'] ) ) : '',
 			'bwdsc_endpoint'         => isset( $_POST['bwdsc_endpoint'] ) ? esc_url_raw( wp_unslash( $_POST['bwdsc_endpoint'] ) ) : '',
@@ -382,10 +460,10 @@ class APFARE_Support_Copilot_Boot {
 	}
 
 	/**
-	 * Translated UI strings for the widget (module defaults are plain English;
-	 * i18n happens here so the vendored module stays text-domain-free).
-	 *
-	 * UK English throughout, hyphens never em dashes, per the build brief.
+	 * Every widget text, translated here so the vendored module carries no text
+	 * domain. Generated from the AncestorPress standard
+	 * (70-Shared-Modules/bwd-support-copilot/tools/ap_standard.py) so the six
+	 * AncestorPress plugins say the same thing: change it there, not here.
 	 *
 	 * @return array
 	 */
@@ -396,7 +474,7 @@ class APFARE_Support_Copilot_Boot {
 			'panel_subtitle'                   => __( 'Instant answers about AP Family Research', 'ap-family-research' ),
 			'consent_heading'                  => __( 'Before you start', 'ap-family-research' ),
 			/* translators: %host%: hostname of the support service endpoint (replaced by the widget, not by sprintf). */
-			'consent_body'                     => __( 'To provide support, this assistant sends to %host%: your question and recent chat history; your site address and, where available, its Freemius installation identifier, used to authorise the request and apply fair-use limits; the plugin version and those of the other AncestorPress plugins installed; the admin screen you are on; and a short whitelist of non-sensitive diagnostics - your database schema revision and how many artefacts, questions, log entries and tasks you have. Your research itself is never sent: no artefact, image, transcription, comment, question, research-log entry, task or person leaves your site, only the counts. Passwords and API keys are never collected, and the assistant cannot change anything on your site. Ordinary questions are not kept after they are answered; only if you choose "Send to support" is the conversation retained, with the email address you give and your WordPress first and last name, so that it can become a support ticket.', 'ap-family-research' ),
+			'consent_body'                     => __( 'When this site has an AI provider connected in WordPress (Settings > Connectors), the assistant tries that provider first, at your own cost: your question and chat history go to that provider, and the assistant only fetches the matching product documentation from %host%, sending your site address, the plugin and its version, the admin screen you are on and any support token or Freemius installation identifier - never your question. If that local answer fails and this site is connected to the support service, the assistant automatically falls back to the support service. When the support service answers (no AI provider is connected, or the local answer failed), it receives: your question and recent chat history; your site address and, where available, its Freemius installation identifier or support token, used to authorise the request and apply fair-use limits; the plugin version and those of the other AncestorPress plugins installed; the admin screen you are on; and a short whitelist of non-sensitive diagnostics - your database schema revision, the core library version, and how many artefacts, questions, log entries and tasks you have. Your research itself is never sent: no artefact, image, transcription, comment, question, research-log entry, task or person leaves your site, only the counts. Passwords and API keys are never collected, and the assistant cannot change anything on your site. Ordinary questions are not kept after they are answered; only if you choose "Send to support" is the conversation retained, with the email address you give and your WordPress first and last name, so that it can become a support ticket.', 'ap-family-research' ),
 			'consent_accept'                   => __( 'Agree and start chatting', 'ap-family-research' ),
 			'consent_accept_hint'              => __( 'Records your agreement for this whole site and enables the assistant for everyone who can use it. Only a user who can manage Family Research settings can accept. You can withdraw consent on the Support tab.', 'ap-family-research' ),
 			'greeting'                         => __( 'Hi! Ask me anything about setting up or using AP Family Research - capture, artefacts, questions and brick walls, the research log, tasks, promoting evidence into your tree, or export. I answer from documentation matched to your installed version.', 'ap-family-research' ),
@@ -416,7 +494,11 @@ class APFARE_Support_Copilot_Boot {
 			'close_title'                      => __( 'Close the assistant (your conversation is kept until you leave this page)', 'ap-family-research' ),
 			'new_chat'                         => __( 'New chat', 'ap-family-research' ),
 			'new_chat_title'                   => __( 'Clear this conversation and start again', 'ap-family-research' ),
-			'disabled_notice'                  => __( 'The assistant is not available: no support token is configured.', 'ap-family-research' ),
+			'disabled_notice'                  => __( 'The assistant cannot answer yet: connect an AI provider in WordPress (Settings > Connectors), or connect this site to the support service.', 'ap-family-research' ),
+			'local_no_answer'                  => __( 'The AI provider connected to this site could not answer this from the documentation available. Rephrasing may help, and the optional AncestorPress support service - set up on the Support tab - can also answer questions and reach human support.', 'ap-family-research' ),
+			'escalate_needs_service'           => __( 'Sending a conversation to human support uses the support service, which is not connected on this site.', 'ap-family-research' ),
+			'answered_local'                   => __( 'Answered by your site AI provider', 'ap-family-research' ),
+			'answered_local_title'             => __( 'This reply was written by the AI provider connected to this site, at your own cost, using product documentation fetched from the support service.', 'ap-family-research' ),
 			/* translators: %d: number of free hub-answered questions remaining this month (replaced by the widget, not by sprintf). */
 			'allowance_left'                   => __( '%d free assistant answer(s) left this month on this site.', 'ap-family-research' ),
 			'consent_denied'                   => __( 'Only a user who can manage Family Research settings can enable the assistant for this site.', 'ap-family-research' ),
@@ -427,24 +509,29 @@ class APFARE_Support_Copilot_Boot {
 			'settings_token_ph_set'            => __( '•••••••• (a token is set - leave blank to keep it)', 'ap-family-research' ),
 			'settings_token_ph_unset'          => __( 'Paste the support token AncestorPress gave you', 'ap-family-research' ),
 			/* translators: %state%: "enabled" or "disabled" (replaced by the widget, not by sprintf). */
-			'settings_token_desc'              => __( 'Authorises this site\'s assistant with the AncestorPress support service. The assistant stays %state% until a valid token is entered or the site is connected through the Freemius opt-in. The token is stored in this site\'s database and sent only to the support endpoint below - never to the browser.', 'ap-family-research' ),
+			'settings_token_desc'              => __( 'Authorises this site with the AncestorPress support service, which answers when this site has no AI provider of its own and handles tickets. The service stays %state% until a valid token is entered or the site is connected through the Freemius opt-in. The token is stored in this site\'s database and sent only to the support endpoint below - never to the browser.', 'ap-family-research' ),
 			'settings_state_enabled'           => __( 'enabled', 'ap-family-research' ),
 			'settings_state_disabled'          => __( 'disabled', 'ap-family-research' ),
 			'settings_token_clear_label'       => __( 'Clear the stored token (turns off token-based access).', 'ap-family-research' ),
 			'settings_endpoint_label'          => __( 'Support endpoint', 'ap-family-research' ),
 			'settings_endpoint_desc'           => __( 'Base URL of the support service the assistant talks to (must be https://). Leave blank to use the default shown below. Only change this if AncestorPress tells you to.', 'ap-family-research' ),
 			'settings_mode_label'              => __( 'Answer mode', 'ap-family-research' ),
+			'settings_mode_local_title'        => __( 'This site\'s own AI (detected)', 'ap-family-research' ),
+			'settings_mode_local_desc'         => __( 'Questions are answered by the AI provider connected to this site, at your own cost. The support service is asked only for the matching documentation (never your question). If your AI cannot answer and this site is connected to the support service, the assistant automatically falls back to it, and your question and recent chat history are then sent to the service. Replies answered by your AI are labelled in the chat.', 'ap-family-research' ),
 			'settings_mode_hub_title'          => __( 'Support service', 'ap-family-research' ),
-			'settings_mode_hub_desc'           => __( 'Questions are answered by the AncestorPress support service, using documentation matched to your installed version.', 'ap-family-research' ),
+			'settings_mode_hub_desc'           => __( 'Questions are answered by the AncestorPress support service, using documentation matched to your installed version - a few free answers a month. Connect an AI provider in WordPress (Settings > Connectors) and your own AI answers instead, as often as you like.', 'ap-family-research' ),
 			'settings_consent_label'           => __( 'Privacy consent', 'ap-family-research' ),
 			/* translators: %date%: the date consent was accepted, Y-m-d (replaced by the widget, not by sprintf). */
 			'settings_consent_accepted'        => __( 'Accepted on this site on %date%.', 'ap-family-research' ),
 			'settings_consent_accepted_nodate' => __( 'Accepted on this site.', 'ap-family-research' ),
-			'settings_consent_withdraw'        => __( 'Withdraw consent. The assistant will show the privacy notice again before the next chat; nothing is sent to the support service until someone re-accepts.', 'ap-family-research' ),
+			'settings_consent_withdraw'        => __( 'Withdraw consent. The assistant will show the privacy notice again before the next chat; nothing is sent until someone re-accepts.', 'ap-family-research' ),
 			'settings_consent_pending'         => __( 'Not yet accepted. Before the first chat, the assistant shows a notice explaining exactly what is sent (your question plus a read-only snapshot of counts and versions, never your research); a user who can manage Family Research settings must agree before anything is sent.', 'ap-family-research' ),
 			'onboard_heading'                  => __( 'Get instant answers about AP Family Research', 'ap-family-research' ),
-			'onboard_activate_body'            => __( 'Connect this site to switch on your free monthly assistant answers. Connecting registers the site through the optional Freemius opt-in so the support assistant can answer your usage and setup questions - no payment needed, and you can disconnect at any time.', 'ap-family-research' ),
+			'onboard_activate_body'            => __( 'No AI provider is connected to this site yet. You can connect it to the AncestorPress support service for a few free answers a month: it registers the site through the optional Freemius opt-in, needs no payment, and you can disconnect at any time.', 'ap-family-research' ),
 			'onboard_activate_cta'             => __( 'Connect for free answers', 'ap-family-research' ),
+			'onboard_byok_body'                => __( 'Or answer on your own AI: connect an AI provider in WordPress (Settings > Connectors) and the assistant answers on it, as often as you like, using documentation fetched from the support service.', 'ap-family-research' ),
+			'onboard_byok_cta'                 => __( 'Connect your own AI provider', 'ap-family-research' ),
+			'byok_hint'                        => __( 'Connect your own AI provider in WordPress for unlimited answers at your own cost.', 'ap-family-research' ),
 		);
 	}
 }

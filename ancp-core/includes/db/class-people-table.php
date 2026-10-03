@@ -108,14 +108,18 @@ class People_Table {
 		}
 
 		// ORDER BY: one fixed literal per whitelisted key.
+		// id breaks ties (0.24.7): without it, rows sharing a surname - every row
+		// of a tree imported with empty surnames - came back in plan-dependent
+		// order, so LIMIT/OFFSET pages could skip or repeat people and exports
+		// were not reproducible.
 		if ( 'firstname' === $args['orderby'] ) {
-			$sql .= ' ORDER BY firstname ASC';
+			$sql .= ' ORDER BY firstname ASC, id ASC';
 		} elseif ( 'birthdatetr' === $args['orderby'] ) {
-			$sql .= ' ORDER BY birthdatetr ASC';
+			$sql .= ' ORDER BY birthdatetr ASC, id ASC';
 		} elseif ( 'id' === $args['orderby'] ) {
 			$sql .= ' ORDER BY id ASC';
 		} else {
-			$sql .= ' ORDER BY lastname ASC';
+			$sql .= ' ORDER BY lastname ASC, id ASC';
 		}
 
 		if ( $args['limit'] > 0 ) {
@@ -148,7 +152,7 @@ class People_Table {
 		// "SELECT pi.url ... GROUP BY p.id" errored under MySQL's default
 		// ONLY_FULL_GROUP_BY and otherwise returned an arbitrary image.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- identifiers via %i, values via placeholders; fully literal statement.
-		return $wpdb->get_results( $wpdb->prepare( 'SELECT p.*, ( SELECT pi.url FROM %i pi WHERE pi.personID = p.personID AND pi.gedcom = p.gedcom ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1 ) AS thumb_url FROM %i p WHERE p.gedcom = %s AND ( %d = 1 OR p.living = 0 OR p.living IS NULL ) ORDER BY p.lastname ASC', $t_images, $t_people, $gedcom, $show_living ) );
+		return $wpdb->get_results( $wpdb->prepare( 'SELECT p.*, ( SELECT pi.url FROM %i pi WHERE pi.personID = p.personID AND pi.gedcom = p.gedcom ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1 ) AS thumb_url FROM %i p WHERE p.gedcom = %s AND ( %d = 1 OR p.living = 0 OR p.living IS NULL ) ORDER BY p.lastname ASC, p.id ASC', $t_images, $t_people, $gedcom, $show_living ) );
 	}
 
 	/**

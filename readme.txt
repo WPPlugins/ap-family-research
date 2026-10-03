@@ -4,7 +4,7 @@ Tags: genealogy, family history, research log, evidence, brick wall
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,20 +92,27 @@ Privacy: https://freemius.com/privacy/
 
 = AncestorPress Support Service =
 
-Purpose: answers questions about using the plugin through the optional Help assistant, the AncestorPress Support Copilot, provided by Black and White Trading Ltd through the [AncestorPress Support Service](https://bwtlsupport.com/). The assistant is read-only.
+Purpose: the optional Help assistant, the AncestorPress Support Copilot, answers questions about using the plugin. Where an AI provider is connected in WordPress (Settings > Connectors), that provider answers first, at your own cost, and the [AncestorPress Support Service](https://bwtlsupport.com/), provided by Black and White Trading Ltd, supplies the matching documentation; if that provider cannot answer and the site is connected to the service, the assistant automatically falls back to the service. Where none is connected, the service answers a few questions a month itself, free. The assistant is read-only.
 
-When: nothing is sent until the site is connected (through the Freemius opt-in or a support token on the Support tab) and an administrator opens the assistant and accepts its privacy notice. The acceptance is recorded with who gave it and when, and can be withdrawn on the Support tab.
+When: nothing is sent until an administrator opens the assistant and accepts its privacy notice. The acceptance is recorded with who gave it and when, and can be withdrawn on the Support tab.
 
-Data with each question: the question and up to 20 recent chat messages; the site address and any Freemius installation ID or support token, to authorise the request; this plugin's version, the core library version, the versions of other active plugins whose folders begin "ap-" or "ancp-", the admin screen, the database schema revision, whether AI features are present and configured, and counts of artefacts, questions, log entries and tasks - never their contents. The free plan answers a limited number of questions a month. With Pro and your own AI provider, questions go to that provider instead and the service is asked only for documentation, unless the local answer fails.
+Answered by your own AI provider: your question and chat history go only to that provider. The service is asked only for documentation, and receives the site address, the plugin and its version, the admin screen, and any Freemius installation ID or support token - never your question.
+
+Answered by the service (no AI provider connected, or your AI provider's answer failed - in either case only when the site is connected through the Freemius opt-in or a support token on the Support tab): the question and up to 20 recent chat messages; the site address and any Freemius installation ID or support token, to authorise the request; this plugin's version, the versions of other active plugins whose folders begin "ap-" or "ancp-", the admin screen, and your database schema revision, the core library version, and how many artefacts, questions, log entries and tasks you have - never their contents. Your research itself is never sent: no artefact, image, transcription, comment, question, research-log entry, task or person leaves your site, only the counts. The free plan answers a limited number of questions a month.
 
 Tickets: with a licence or support token, only when you open the ticket form and click "Create ticket" does the plugin also send the conversation, the details above, the question category, the contact email you enter (pre-filled with your WordPress account email) and the first and last name from your WordPress profile; these are kept as a support ticket. On the free plan no ticket form is offered, so none of this is sent, and help from a person is on the WordPress.org support forum.
 
-Retention: questions are not stored, and the conversation stays in your browser until you leave the page. Authorisation checks are cached for up to 12 hours; rate-limit and free-plan counters are kept against a hash of your host name (monthly counts for about 40 days); daily usage counters with no site identifier are kept for up to 180 days. Please avoid pasting transcriptions or details of living relatives into a question.
+Retention: questions are not stored, and the conversation stays in your browser until you leave the page. Authorisation checks are cached for up to 12 hours; rate-limit and free-plan counters are kept against a hash of your host name (monthly counts for about 40 days); daily usage counters with no site identifier are kept for up to 180 days. Please do not paste details of living people into a question.
 
 Terms: https://ancestorpress.com/terms/
 Privacy: https://ancestorpress.com/privacy-policy/
 
 == Changelog ==
+
+= 1.1.0 =
+* New: the Help assistant answers on your own AI provider in the free edition too, wherever one is connected in WordPress (Settings > Connectors), at your own cost. It previously did so only with a licence.
+* Changed: the Help assistant's privacy notice now states that if your own AI provider cannot answer and the site is connected to the support service, the question and recent chat history go to the service. The readme's External services section describes what is sent in each case.
+* The shared AncestorPress core is updated; other AncestorPress plugins on the same site use the newest copy installed.
 
 = 1.0.1 =
 * Hardening: every form field and upload the plugin receives, including the Help assistant's conversation, is now checked and cleaned as it arrives. Spreadsheet cells are cleaned the same way as the edit form. Transcriptions are still stored exactly as typed.

@@ -11,7 +11,7 @@
  * Plugin Name:       AP Family Research
  * Plugin URI:        https://ancestorpress.com/ap-family-research-wordpress-plugin/
  * Description:       The private research workbench for family historians: capture certificates, photos and notes as artefacts, organise them around research questions, keep a research log (negative searches included), and promote hardened conclusions into your tree with citations attached.
- * Version:           1.0.1
+ * Version:           1.1.0
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            AncestorPress
@@ -29,7 +29,7 @@ if ( !defined( 'ABSPATH' ) ) {
 /**
  * Current plugin version.
  */
-define( 'APFARE_VERSION', '1.0.1' );
+define( 'APFARE_VERSION', '1.1.0' );
 /**
  * Plugin directory path and URL constants.
  */

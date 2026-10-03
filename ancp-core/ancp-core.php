@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Bump on any core schema or API change. The loader compares this across all
  * bundling plugins with version_compare(); the highest wins.
  */
-$ancestorpress_core_version = '0.24.3';
+$ancestorpress_core_version = '0.24.7';
 
 // The loader is a tiny, stable registry shared by all bundles. The first bundle
 // to load defines it; later bundles reuse it (class_exists guard inside).

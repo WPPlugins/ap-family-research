@@ -520,10 +520,60 @@ class Gedcom_Importer {
 				$title    = (string) $name_obj->getNpfx();
 				$suffix   = (string) $name_obj->getNsfx();
 
-				// Fall back to parsing the full name string if structured parts are empty.
-				$firstname = $givn ?: wp_strip_all_tags( trim( str_replace( array( '/', '\\' ), array( ' ', '' ), (string) $name_obj->getName() ) ) );
+				$firstname = $givn;
 				$lastname  = $surn;
 				$lnprefix  = $spfx;
+
+				// Structured GIVN/SURN sub-tags win when present. When they are
+				// absent the name still carries its parts, in the GEDCOM 5.5.1
+				// convention "Given /Surname/ Suffix" - Family Tree Maker and
+				// several other programs export names that way and nothing
+				// else. The previous fallback merely replaced the slashes with
+				// spaces, so the WHOLE name landed in the given-name field and
+				// the surname stayed empty, which also left the surname index
+				// unpopulated (support ticket, 3 October 2026).
+				//
+				// This reads what the file records rather than guessing: the
+				// text between the slashes IS the surname as recorded.
+				if ( '' === $firstname || '' === $lastname ) {
+					$raw = wp_strip_all_tags( trim( (string) $name_obj->getName() ) );
+
+					if ( preg_match( '#^([^/]*)/([^/]*)/?(.*)$#', $raw, $parts ) ) {
+						$before = trim( $parts[1] );
+						$after  = isset( $parts[3] ) ? trim( $parts[3] ) : '';
+
+						// GEDCOM records name parts in the order the person's
+						// culture uses, so "/Kovacs/ Janos" is surname-first:
+						// with nothing before the surname, what follows it is
+						// the given name, not a suffix (0.24.6).
+						$surname_first = ( '' === $before && '' !== $after );
+						$given_part    = $surname_first ? $after : $before;
+						$suffix_part   = $surname_first ? '' : $after;
+
+						// suffix is varchar(50): anything longer is not a
+						// suffix, and storing it would fail the whole person's
+						// insert. Keep it with the given names instead.
+						if ( function_exists( 'mb_strlen' ) ? mb_strlen( $suffix_part ) > 50 : strlen( $suffix_part ) > 50 ) {
+							$given_part  = trim( $given_part . ' ' . $suffix_part );
+							$suffix_part = '';
+						}
+
+						if ( '' === $firstname ) {
+							$firstname = $given_part;
+						}
+						if ( '' === $lastname ) {
+							$lastname = trim( $parts[2] );
+						}
+						// Trailing text after a given name is a suffix ("Jr",
+						// "III"), but never overwrite an explicit NSFX.
+						if ( '' === $suffix ) {
+							$suffix = $suffix_part;
+						}
+					} elseif ( '' === $firstname ) {
+						// No slashes at all: the whole string is a given name.
+						$firstname = $raw;
+					}
+				}
 			}
 
 			// Sex.
