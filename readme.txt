@@ -1,10 +1,10 @@
-=== AP Family Research ===
+=== AP Family Research – Genealogy Research Log & Evidence ===
 Contributors: ancestorpress
-Tags: genealogy, family history, research log, evidence, brick wall
+Tags: genealogy, family history, family tree, research log, evidence
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,10 @@ Terms: https://ancestorpress.com/terms/
 Privacy: https://ancestorpress.com/privacy-policy/
 
 == Changelog ==
+
+= 1.1.1 =
+* Updated Freemius SDK to the latest version.
+* Changed: the plugin menu now shows a Support link instead of the Contact Us form. In the Pro version it takes you to the AncestorPress support desk; in the free version, to the plugin's WordPress.org support forum.
 
 = 1.1.0 =
 * New: the Help assistant answers on your own AI provider in the free edition too, wherever one is connected in WordPress (Settings > Connectors), at your own cost. It previously did so only with a licence.
