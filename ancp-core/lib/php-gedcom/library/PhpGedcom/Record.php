@@ -29,11 +29,15 @@ abstract class Record
             $arr = strtolower(substr($method, 3));
 
             if (!property_exists($this, '_' . $arr) || !is_array($this->{'_' . $arr})) {
-                throw new \Exception('Unknown ' . get_class($this) . '::' . $arr); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- third-party library; exception messages are not HTML output.
+                // Unknown/custom GEDCOM tag - skip it rather than aborting the whole
+                // import (see the set() branch below for the full rationale).
+                return $this;
             }
 
             if (!is_array($args) || !isset($args[0])) {
-                throw new \Exception('Incorrect arguments to ' . $method); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- third-party library; exception messages are not HTML output.
+                // Malformed/empty record (e.g. an Ancestry "SOUR" citation with no
+                // pointer value) - skip it rather than aborting the whole import.
+                return $this;
             }
 
             if (is_object($args[0])) {
@@ -47,11 +51,19 @@ abstract class Record
             $arr = strtolower(substr($method, 3));
 
             if (!property_exists($this, '_' . $arr)) {
-                throw new \Exception('Unknown ' . get_class($this) . '::' . $arr); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- third-party library; exception messages are not HTML output.
+                // Unknown/custom GEDCOM tag. Real-world files (Ancestry.com, GensDataPro
+                // and many other programs) carry vendor-specific tags this library does
+                // not model. Skip the tag instead of throwing - previously a single
+                // unrecognised tag aborted the entire import with "Could not parse the
+                // GEDCOM file". The tag's data is simply not imported.
+                return $this;
             }
 
             if (!is_array($args) || !isset($args[0])) {
-                throw new \Exception('Incorrect arguments to ' . $method); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- third-party library; exception messages are not HTML output.
+                // Malformed/empty record (e.g. an Ancestry "SOUR" citation with no
+                // pointer value, which threw "Incorrect arguments to setSour") - skip
+                // it rather than aborting the whole import.
+                return $this;
             }
 
             if (is_object($args[0])) {

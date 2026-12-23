@@ -2,9 +2,9 @@
 Contributors: ancestorpress
 Tags: genealogy, family history, family tree, research log, evidence
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,7 +31,7 @@ No cap on what you record and no time limit.
 
 = Pro edition =
 
-A separate edition sold at ancestorpress.com and installed in place of this plugin; its code is not in this package. It adds AI transcription, extraction with link suggestions, question analysis and classification; duplicate detection with merges you approve; natural-language search; a brick-wall board, a research timeline and a printable dossier. The AI features use your own WordPress AI connector (WordPress 7.0 or later) at your own cost, and ask for consent before sending anything linked to a living person.
+A separate edition sold at ancestorpress.com and installed in place of this plugin; its code is not in this package. It adds AI transcription, extraction with link suggestions, question analysis and classification; duplicate detection with merges you approve; natural-language search; a brick-wall board, a research timeline and a printable dossier; and read-only access for your own AI assistant, through an MCP connector, to your questions, evidence and research log. The built-in AI features use your own WordPress AI connector (WordPress 7.0 or later) at your own cost, and ask for consent before sending anything linked to a living person.
 
 = More from AncestorPress =
 
@@ -108,6 +108,13 @@ Terms: https://ancestorpress.com/terms/
 Privacy: https://ancestorpress.com/privacy-policy/
 
 == Changelog ==
+
+= 1.2.0 =
+* New (Pro edition): connect your own AI assistant, such as Claude or ChatGPT, through an MCP connector, and it can read your research questions, evidence and research log. It cannot change anything and is never given your files. Living and private people are hidden from it unless you choose otherwise. Needs WordPress 6.9 or later.
+* Fixed (Pro edition): the living-person check before anything is sent to AI now also covers a duplicate that was merged into a record linked to a living person.
+* New: once you have some research logged, the plugin may ask whether you would like to leave a review. You can turn it down for good.
+* The shared AncestorPress core is updated; other AncestorPress plugins on the same site use the newest copy installed.
+* Tested with WordPress 7.2.
 
 = 1.1.1 =
 * Updated Freemius SDK to the latest version.

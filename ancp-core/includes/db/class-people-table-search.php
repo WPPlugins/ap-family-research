@@ -41,52 +41,62 @@ class People_Table_Search {
 		}
 
 		$table = Tables::people();
-		$like  = '%' . $wpdb->esc_like( $query ) . '%';
 
-		if ( $include_living ) {
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table; identifier bound via %i.
-			return $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT id, personID, firstname, lastname, birthdate, deathdate, living, private
-					 FROM %i
-					 WHERE gedcom = %s
-					   AND private = 0
-					   AND ( firstname LIKE %s OR lastname LIKE %s
-					         OR CONCAT( COALESCE(firstname,''), ' ', COALESCE(lastname,'') ) LIKE %s )
-					 ORDER BY lastname ASC, firstname ASC
-					 LIMIT %d",
-					$table,
-					$gedcom,
-					$like,
-					$like,
-					$like,
-					$limit
-				)
-			);
-			// phpcs:enable
+		// Match each whitespace-separated token individually, ANDed together,
+		// against the given+surname concatenation. A single LIKE on the whole
+		// string misses people with middle names - "John Mawson" never matches
+		// a person stored as first name "John Andrew Mirehouse", surname
+		// "Mawson", because the middle names break the contiguous match. Every
+		// token must appear somewhere in the full name; order does not matter.
+		// Capped so a pathological query cannot build an unbounded WHERE.
+		$tokens = preg_split( '/\s+/', $query, -1, PREG_SPLIT_NO_EMPTY );
+		$tokens = array_slice( (array) $tokens, 0, 6 );
+		if ( empty( $tokens ) ) {
+			return array();
 		}
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table; identifier bound via %i.
+		// One written-out arm per possible token; an unused arm is switched off by
+		// its empty token. Nothing is assembled at run time, so every value is
+		// visibly bound: table via %i, tokens via %s, flags and limit via %d.
+		$likes = array();
+		foreach ( array_pad( $tokens, 6, '' ) as $tok ) {
+			$likes[] = '' === $tok ? '' : '%' . $wpdb->esc_like( $tok ) . '%';
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 		return $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT id, personID, firstname, lastname, birthdate, deathdate, living, private
 				 FROM %i
 				 WHERE gedcom = %s
 				   AND private = 0
-				   AND living  = 0
-				   AND ( firstname LIKE %s OR lastname LIKE %s
-				         OR CONCAT( COALESCE(firstname,''), ' ', COALESCE(lastname,'') ) LIKE %s )
+				   AND ( %d = 1 OR living = 0 )
+				   AND ( %s = '' OR CONCAT( COALESCE(firstname,''), ' ', COALESCE(lastname,'') ) LIKE %s )
+				   AND ( %s = '' OR CONCAT( COALESCE(firstname,''), ' ', COALESCE(lastname,'') ) LIKE %s )
+				   AND ( %s = '' OR CONCAT( COALESCE(firstname,''), ' ', COALESCE(lastname,'') ) LIKE %s )
+				   AND ( %s = '' OR CONCAT( COALESCE(firstname,''), ' ', COALESCE(lastname,'') ) LIKE %s )
+				   AND ( %s = '' OR CONCAT( COALESCE(firstname,''), ' ', COALESCE(lastname,'') ) LIKE %s )
+				   AND ( %s = '' OR CONCAT( COALESCE(firstname,''), ' ', COALESCE(lastname,'') ) LIKE %s )
 				 ORDER BY lastname ASC, firstname ASC
 				 LIMIT %d",
 				$table,
 				$gedcom,
-				$like,
-				$like,
-				$like,
+				$include_living ? 1 : 0,
+				$likes[0],
+				$likes[0],
+				$likes[1],
+				$likes[1],
+				$likes[2],
+				$likes[2],
+				$likes[3],
+				$likes[3],
+				$likes[4],
+				$likes[4],
+				$likes[5],
+				$likes[5],
 				$limit
 			)
 		);
-		// phpcs:enable
 	}
 }
 

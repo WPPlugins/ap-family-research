@@ -44,6 +44,15 @@ class Even extends Record implements Record\Objectable, Record\Sourceable, Recor
     protected $caus;
 
     /**
+     * The free-text value on the fact's own line, e.g. the "Heart attack" in
+     * "1 EVEN Heart attack" or "1 DEAT Heart attack". FTM/Ancestry export a
+     * fact's Description field here. The core php-gedcom parser dropped it.
+     *
+     * @var string
+     */
+    protected $desc;
+
+    /**
      * @var string
      */
     protected $age;
@@ -230,6 +239,24 @@ class Even extends Record implements Record\Objectable, Record\Sourceable, Recor
     public function getCaus()
     {
         return $this->caus;
+    }
+
+    /**
+     * @param string $desc
+     * @return Even
+     */
+    public function setDesc($desc)
+    {
+        $this->desc = $desc;
+        return $this;
+    }
+
+    /**
+     * @return string
+     */
+    public function getDesc()
+    {
+        return $this->desc;
     }
 
     /**

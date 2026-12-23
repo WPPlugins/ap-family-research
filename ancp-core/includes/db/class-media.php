@@ -141,16 +141,100 @@ class Media {
 			if ( ! empty( $row->attachment_id ) ) {
 				$url = wp_get_attachment_url( (int) $row->attachment_id );
 				if ( $url ) {
-					return $url;
+					return self::local_url( $url );
 				}
 			}
 			if ( ! empty( $row->external_url ) ) {
-				return $row->external_url;
+				return self::local_url( $row->external_url );
 			}
 		}
 		// Transition fallback.
 		$pi = Profile_Images_Table::get_primary( $gedcom, $personID );
-		return ( $pi && ! empty( $pi->url ) ) ? $pi->url : '';
+		return ( $pi && ! empty( $pi->url ) ) ? self::local_url( $pi->url ) : '';
+	}
+
+	/**
+	 * Match a stored URL on this site to the scheme of the current request.
+	 *
+	 * Photo URLs are stored as absolute strings, so a site that moved from
+	 * http to https keeps serving http image URLs, which browsers block as
+	 * mixed content. URLs on this site's own host are rewritten to the
+	 * current scheme; URLs on any other host are returned unchanged.
+	 *
+	 * @since  0.29.1
+	 * @param  string $url Stored URL.
+	 * @return string      URL with the current scheme when it is on this site.
+	 */
+	public static function local_url( $url ) {
+		$url = (string) $url;
+		if ( '' === $url ) {
+			return '';
+		}
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		$site = wp_parse_url( home_url(), PHP_URL_HOST );
+		if ( ! $host || ! $site ) {
+			return $url;
+		}
+		$strip = static function ( $h ) {
+			$h = strtolower( (string) $h );
+			return 0 === strpos( $h, 'www.' ) ? substr( $h, 4 ) : $h;
+		};
+		if ( $strip( $host ) !== $strip( $site ) ) {
+			return $url;
+		}
+		return self::current_upload_url( set_url_scheme( $url ) );
+	}
+
+	/**
+	 * Follow an uploads URL whose file has moved to the attachment's current URL.
+	 *
+	 * A stored photo URL can outlive its file: a file-protection plugin moving
+	 * uploads into its own folder, a host migration or a re-organised uploads
+	 * directory all leave the stored string pointing at nothing. When the file
+	 * is missing on disk, look the attachment up by filename and return its
+	 * current URL. Only a single unambiguous match is used; anything else
+	 * returns the URL unchanged.
+	 *
+	 * @since  0.29.2
+	 * @param  string $url Absolute URL on this site.
+	 * @return string
+	 */
+	private static function current_upload_url( $url ) {
+		static $memo = array();
+		if ( isset( $memo[ $url ] ) ) {
+			return $memo[ $url ];
+		}
+		$memo[ $url ] = $url;
+
+		$uploads = wp_upload_dir( null, false );
+		if ( empty( $uploads['baseurl'] ) || empty( $uploads['basedir'] ) ) {
+			return $url;
+		}
+		$base = trailingslashit( set_url_scheme( $uploads['baseurl'] ) );
+		if ( 0 !== stripos( $url, $base ) ) {
+			return $url;
+		}
+		$rel = rawurldecode( (string) strtok( substr( $url, strlen( $base ) ), '?#' ) );
+		if ( '' === $rel || file_exists( trailingslashit( $uploads['basedir'] ) . $rel ) ) {
+			return $url;
+		}
+
+		global $wpdb;
+		$name = wp_basename( $rel );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- memoised per request; core has no lookup by basename.
+		$ids = $wpdb->get_col( $wpdb->prepare(
+			"SELECT post_id FROM %i WHERE meta_key = '_wp_attached_file' AND ( meta_value = %s OR meta_value LIKE %s ) LIMIT 2",
+			$wpdb->postmeta,
+			$name,
+			'%' . $wpdb->esc_like( '/' . $name )
+		) );
+		if ( 1 === count( $ids ) ) {
+			$current = wp_get_attachment_url( (int) $ids[0] );
+			if ( $current ) {
+				$memo[ $url ] = set_url_scheme( $current );
+			}
+		}
+		return $memo[ $url ];
 	}
 
 	/**

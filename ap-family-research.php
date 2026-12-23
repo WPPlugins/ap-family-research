@@ -11,7 +11,7 @@
  * Plugin Name:       AP Family Research
  * Plugin URI:        https://ancestorpress.com/ap-family-research-wordpress-plugin/
  * Description:       The private research workbench for family historians: capture certificates, photos and notes as artefacts, organise them around research questions, keep a research log (negative searches included), and promote hardened conclusions into your tree with citations attached.
- * Version:           1.1.1
+ * Version:           1.2.0
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            AncestorPress
@@ -29,7 +29,7 @@ if ( !defined( 'ABSPATH' ) ) {
 /**
  * Current plugin version.
  */
-define( 'APFARE_VERSION', '1.1.1' );
+define( 'APFARE_VERSION', '1.2.0' );
 /**
  * Plugin directory path and URL constants.
  */
@@ -117,6 +117,8 @@ if ( function_exists( 'apfare_fs' ) ) {
  * @return void
  */
 function apfare_fs_uninstall_cleanup() {
+    // The review prompt's first-seen record and this plugin's own stored answers.
+    APFARE_Review_Prompt_Boot::uninstall();
     global $wpdb;
     $opted_in = get_option( 'apfare_delete_data_on_uninstall' );
     $options = array(
@@ -260,6 +262,13 @@ require_once APFARE_PATH . 'includes/class-apfare-support-copilot-boot.php';
 // copy takes part in that negotiation. The config is queued separately on `init`,
 // since it carries translated strings.
 add_action( 'plugins_loaded', array('APFARE_Support_Copilot_Boot', 'register') );
+// WordPress.org review prompt (the shared BWD module, vendored in
+// includes/review-prompt/), in both editions and identical in each, required here
+// at file scope so it takes part in the module's newest-wins negotiation at
+// plugins_loaded. It asks once the user has had a real success, and every answer
+// is stored, so a dismissed ask never comes back.
+require_once APFARE_PATH . 'includes/class-apfare-review-prompt-boot.php';
+APFARE_Review_Prompt_Boot::register();
 /**
  * Run database table creation/update check on every admin load.
  *

@@ -37,13 +37,32 @@ class Even extends \AncestorPress\Vendor\PhpGedcom\Parser\Component
 
         if (strtoupper(trim($record[1] ?? '')) != 'EVEN') {
             $className = '\\AncestorPress\Vendor\PhpGedcom\\Record\\Indi\\' . ucfirst(strtolower(trim($record[1] ?? '')));
-            $even = new $className();
+            if (class_exists($className)) {
+                $even = new $className();
+            } else {
+                // Custom/underscore fact tag with no dedicated record class
+                // (e.g. FTM/Ancestry "_MILT" Military Service). Use the generic
+                // Even record so the fact is still captured instead of fatalling
+                // on an undefined class. setType() below records the raw tag.
+                $even = new \AncestorPress\Vendor\PhpGedcom\Record\Indi\Even();
+            }
         } else {
             $even = new \AncestorPress\Vendor\PhpGedcom\Record\Indi\Even();
         }
 
         if (isset($record[1]) && strtoupper(trim($record[1] ?? '')) != 'EVEN') {
             $even->setType(trim($record[1] ?? ''));
+        }
+
+        // Capture the value on the fact's own line (e.g. "1 EVEN Heart attack"
+        // or "1 DEAT Heart attack"). FTM/Ancestry export a fact's Description
+        // field here and the stock parser discarded it. "Y" is the GEDCOM
+        // "event asserted, no detail" flag, not a description, so skip it.
+        if (isset($record[2])) {
+            $evenValue = trim($record[2] ?? '');
+            if ($evenValue !== '' && strtoupper($evenValue) !== 'Y') {
+                $even->setDesc($evenValue);
+            }
         }
 
         $parser->forward();

@@ -77,6 +77,71 @@ class Gedcom_Importer {
 	private static $people_failed = 0;
 
 	/**
+	 * Per-import media-file index: lowercase basename => absolute path of a
+	 * file found in the uploaded archive's media folder. Empty unless the
+	 * import came from a zip/GEDZIP archive. When set, each GEDCOM media
+	 * reference is matched against it and the file is sideloaded into the WP
+	 * Media Library so photos display without manual re-linking (0.25.0).
+	 *
+	 * @since 0.25.0
+	 * @var array
+	 */
+	private static $media_index = array();
+
+	/**
+	 * Per-import count of media references resolved to a real WP attachment
+	 * from the uploaded archive (for the result array).
+	 *
+	 * @since 0.25.0
+	 * @var int
+	 */
+	private static $media_resolved = 0;
+
+	/**
+	 * Per-import cache: lowercase basename => attachment ID already sideloaded,
+	 * so repeated GEDCOM references to the same photo reuse one attachment.
+	 *
+	 * @since 0.25.0
+	 * @var array
+	 */
+	private static $media_sideloaded = array();
+
+	/** @var array personID => true for people flagged hidden by a GensDataPro `_HID Y` custom tag. */
+	private static $hid_map = array();
+
+	/**
+	 * Map of personID (without @) => preferred media id (without @), read from a
+	 * Family Tree Maker `1 _PHOTO @Mxxx@` primary-photo designation. When present
+	 * for a person, that media becomes the defphoto instead of the first-listed
+	 * OBJE - FTM lists newspaper clippings and the like before the portrait, so
+	 * first-OBJE picks the wrong image.
+	 *
+	 * @var array
+	 */
+	private static $photo_pref = array();
+
+	/**
+	 * Whether this import may link GEDCOM media references to images ALREADY in
+	 * the WP Media Library, matched by filename (Pro "import with photos" path,
+	 * for trees whose media were uploaded separately rather than carried in an
+	 * archive). Set from run()'s $link_media_library argument.
+	 *
+	 * @since 0.27.0
+	 * @var bool
+	 */
+	private static $link_library = false;
+
+	/**
+	 * Per-import lazy index: lowercase attachment basename => attachment ID,
+	 * built once from the Media Library the first time a reference needs it.
+	 * null = not yet built.
+	 *
+	 * @since 0.27.0
+	 * @var array|null
+	 */
+	private static $library_index = null;
+
+	/**
 	 * Run the GEDCOM import.
 	 *
 	 * @since  2.0.0
@@ -84,9 +149,13 @@ class Gedcom_Importer {
 	 * @param  string $tree_name   Human-readable name for this tree.
 	 * @param  string $gedcom_slug Unique tree identifier slug (auto-generated if empty).
 	 * @param  string $original_filename Original uploaded file name, for display/record.
+	 * @param  string $media_base_dir    Extraction dir of an uploaded media archive (zip/GEDZIP), or ''.
+	 * @param  bool   $link_media_library When true, GEDCOM media references with no archive match are
+	 *                                    linked to images already in the WP Media Library by filename
+	 *                                    (Pro). Caller gates this; the free build always passes false.
 	 * @return array { errors, people, families, gedcom }
 	 */
-	public static function run( $file_path, $tree_name, $gedcom_slug = '', $original_filename = '' ) {
+	public static function run( $file_path, $tree_name, $gedcom_slug = '', $original_filename = '', $media_base_dir = '', $link_media_library = false ) {
 		$result = array(
 			'errors'   => array(),
 			'people'   => 0,
@@ -155,7 +224,22 @@ class Gedcom_Importer {
 			self::$inline_media_seq = 1;
 			self::$media            = 0;
 			self::$media_first      = array();
+			self::$media_resolved   = 0;
+			self::$media_sideloaded = array();
+			// When the import came from a zip/GEDZIP archive, index its files by
+			// basename so each GEDCOM media reference can be matched and the
+			// photo sideloaded into the Media Library (0.25.0). Empty for a
+			// plain .ged upload, in which case media stays as external_url.
+			self::$media_index      = ( '' !== (string) $media_base_dir && class_exists( __NAMESPACE__ . '\\Gedcom_Zip' ) )
+				? Gedcom_Zip::index_files( $media_base_dir )
+				: array();
+			// Pro: link media references to images already in the Media Library by
+			// filename when no archive carried them (0.27.0). Index built lazily.
+			self::$link_library     = (bool) $link_media_library;
+			self::$library_index    = null;
 			self::$people_failed    = 0;
+			self::$hid_map          = self::scan_gensdatapro_privacy( $file_path );
+			self::$photo_pref       = self::scan_preferred_photos( $file_path );
 			// Source records first so citations always have a target (0.7.0);
 			// media records likewise before the OBJE links that point at them (0.9.0).
 			$result['repositories'] = self::import_repositories( $gedcom_obj->getRepo(), $gedcom_slug );
@@ -163,9 +247,10 @@ class Gedcom_Importer {
 			$result['media_records'] = self::import_media( $gedcom_obj->getObje(), $gedcom_slug );
 			$result['people']       = self::import_individuals( $gedcom_obj->getIndi(), $gedcom_slug, $top_notes );
 			$result['people_failed'] = self::$people_failed;
-			$result['families']     = self::import_families( $gedcom_obj->getFam(), $gedcom_slug );
+			$result['families']     = self::import_families( $gedcom_obj->getFam(), $gedcom_slug, $top_notes );
 			$result['citations']    = self::$citations;
 			$result['media']        = self::$media;
+			$result['media_resolved'] = self::$media_resolved;
 		} catch ( \Throwable $e ) {
 			// PHP 7+ Throwable catches both Exception and Error (including TypeError, Error).
 			$result['errors'][] = sprintf(
@@ -362,13 +447,20 @@ class Gedcom_Importer {
 				}
 				$file  = (string) $obje->getFile();
 				$type  = strtolower( trim( (string) $obje->getType() ) );
-				$row_id = Media::insert_media( array(
+				$insert = array(
 					'gedcom'       => $gedcom,
 					'mediaID'      => $mediaID,
 					'mediatype'    => '' !== $type ? sanitize_key( $type ) : self::mediatype_from_file( $file ),
 					'external_url' => esc_url_raw( $file ),
 					'description'  => sanitize_text_field( (string) $obje->getTitl() ),
-				) );
+				);
+				// If the import carried a media folder (zip/GEDZIP), pull the
+				// referenced file into the Media Library and link it (0.25.0).
+				$att_id = self::resolve_media_attachment( $file );
+				if ( $att_id ) {
+					$insert['attachment_id'] = $att_id;
+				}
+				$row_id = Media::insert_media( $insert );
 				if ( $row_id ) {
 					$count++;
 					self::$media++;
@@ -399,6 +491,151 @@ class Gedcom_Importer {
 			return 'video';
 		}
 		return 'photo';
+	}
+
+	/**
+	 * Resolve a GEDCOM media FILE reference to a WP attachment, when the import
+	 * came from an archive that carried the media folder.
+	 *
+	 * Desktop genealogy programs write FILE as a local or relative path that
+	 * cannot exist on the server, so the match is by BASENAME (the stable part)
+	 * against the archive's file index. Real http(s) URLs and data URIs are
+	 * left to the external_url path - they already display. Each source file is
+	 * sideloaded once; repeat references reuse the first attachment.
+	 *
+	 * @since  0.25.0
+	 * @param  string $file Raw FILE value from the GEDCOM.
+	 * @return int          Attachment ID, or 0 if not resolved.
+	 */
+	private static function resolve_media_attachment( $file ) {
+		if ( empty( self::$media_index ) && ! self::$link_library ) {
+			return 0;
+		}
+		$file = trim( (string) $file );
+		if ( '' === $file ) {
+			return 0;
+		}
+		// Leave real URLs / data URIs to external_url.
+		if ( (bool) preg_match( '#^(https?:)?//#i', $file ) || 0 === stripos( $file, 'data:' ) ) {
+			return 0;
+		}
+		$base = strtolower( basename( str_replace( '\\', '/', $file ) ) );
+		if ( '' === $base ) {
+			return 0;
+		}
+
+		// 1) Media carried in the uploaded archive (zip/GEDZIP): sideload once.
+		if ( isset( self::$media_index[ $base ] ) ) {
+			if ( isset( self::$media_sideloaded[ $base ] ) ) {
+				return self::$media_sideloaded[ $base ];
+			}
+			$att = self::sideload_to_library( self::$media_index[ $base ] );
+			self::$media_sideloaded[ $base ] = $att;
+			if ( $att ) {
+				self::$media_resolved++;
+			}
+			return $att;
+		}
+
+		// 2) Pro: an image already in the Media Library with this filename.
+		// The user uploaded their media collection separately (common with FTM,
+		// whose plain GEDCOM only references media and whose media-bundled export
+		// is an encrypted backup we cannot read). Match by basename; no sideload.
+		if ( self::$link_library ) {
+			$att = self::match_library_attachment( $base );
+			if ( $att ) {
+				self::$media_resolved++;
+				return $att;
+			}
+		}
+
+		return 0;
+	}
+
+	/**
+	 * Find an attachment already in the Media Library whose stored file has the
+	 * given lowercase basename. The basename => ID index is built once per import
+	 * (one query of `_wp_attached_file`); first upload of a name wins.
+	 *
+	 * @since  0.27.0
+	 * @param  string $base Lowercase basename to match (e.g. 'grandad.jpg').
+	 * @return int          Attachment ID, or 0 if none.
+	 */
+	private static function match_library_attachment( $base ) {
+		if ( null === self::$library_index ) {
+			self::$library_index = array();
+			global $wpdb;
+			// One-time per import; the result is cached in self::$library_index.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- bulk one-shot lookup of attachment basenames for GEDCOM media linking; a per-row get_posts would be N queries.
+			$rows = $wpdb->get_results( "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file'", ARRAY_A );
+			foreach ( (array) $rows as $r ) {
+				$b = strtolower( basename( (string) $r['meta_value'] ) );
+				if ( '' !== $b && ! isset( self::$library_index[ $b ] ) ) {
+					self::$library_index[ $b ] = (int) $r['post_id'];
+				}
+			}
+		}
+		if ( isset( self::$library_index[ $base ] ) ) {
+			return self::$library_index[ $base ];
+		}
+		// WordPress sanitises filenames on upload (spaces -> hyphens, some
+		// characters stripped), so a GEDCOM FILE "YARBROUGH-Brooke and
+		// Matthias.jpg" is stored as "yarbrough-brooke-and-matthias.jpg" and the
+		// raw basename never matches. Retry against the sanitised form, which is
+		// what WP actually wrote to _wp_attached_file. (The Media Library still
+		// SHOWS the original name as the title, which is why users report a match.)
+		if ( function_exists( 'sanitize_file_name' ) ) {
+			$san = strtolower( sanitize_file_name( $base ) );
+			if ( $san !== $base && isset( self::$library_index[ $san ] ) ) {
+				return self::$library_index[ $san ];
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * Sideload a local file into the WP Media Library.
+	 *
+	 * Only types WordPress itself accepts are taken; anything else is skipped.
+	 * The source file is COPIED (never moved) so the caller can clean up the
+	 * extraction directory afterwards.
+	 *
+	 * @since  0.25.0
+	 * @param  string $path Absolute path to the extracted file.
+	 * @return int          Attachment ID, or 0 on failure / disallowed type.
+	 */
+	private static function sideload_to_library( $path ) {
+		if ( ! is_file( $path ) || ! is_readable( $path ) ) {
+			return 0;
+		}
+		$check = wp_check_filetype( basename( $path ) );
+		if ( empty( $check['type'] ) ) {
+			return 0; // Type WordPress will not accept - skip.
+		}
+		if ( ! function_exists( 'media_handle_sideload' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			require_once ABSPATH . 'wp-admin/includes/media.php';
+		}
+		// media_handle_sideload() MOVES tmp_name into uploads, so give it a copy.
+		$tmp = wp_tempnam( basename( $path ) );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy -- copying a local extracted file into a WP temp file for sideload; WP_Filesystem has no equivalent that yields a tmp_name for media_handle_sideload.
+		if ( ! $tmp || ! @copy( $path, $tmp ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_copy
+			if ( $tmp ) {
+				wp_delete_file( $tmp );
+			}
+			return 0;
+		}
+		$file_array = array(
+			'name'     => basename( $path ),
+			'tmp_name' => $tmp,
+		);
+		$att = media_handle_sideload( $file_array, 0 );
+		if ( is_wp_error( $att ) ) {
+			wp_delete_file( $tmp );
+			return 0;
+		}
+		return (int) $att;
 	}
 
 	/**
@@ -441,13 +678,18 @@ class Gedcom_Importer {
 						continue;
 					}
 					$mediaID = 'MI' . self::$inline_media_seq;
-					$row_id  = Media::insert_media( array(
+					$inline  = array(
 						'gedcom'       => $gedcom,
 						'mediaID'      => $mediaID,
 						'mediatype'    => self::mediatype_from_file( $file ),
 						'external_url' => esc_url_raw( $file ),
 						'description'  => sanitize_text_field( $titl ),
-					) );
+					);
+					$att_id = self::resolve_media_attachment( $file );
+					if ( $att_id ) {
+						$inline['attachment_id'] = $att_id;
+					}
+					$row_id = Media::insert_media( $inline );
 					if ( ! $row_id ) {
 						continue;
 					}
@@ -457,8 +699,16 @@ class Gedcom_Importer {
 
 				$key      = $linktype . '.' . $persfamID;
 				$ordernum = isset( self::$media_first[ $key ] ) ? self::$media_first[ $key ] : 0;
+				// A Family Tree Maker `_PHOTO` designation, when present, picks the
+				// defphoto regardless of OBJE order (the portrait is often listed
+				// after clippings). Without one, first-listed wins as before.
+				if ( 'person' === $linktype && isset( self::$photo_pref[ $persfamID ] ) ) {
+					$defphoto = ( self::$photo_pref[ $persfamID ] === $mediaID );
+				} else {
+					$defphoto = ( 0 === $ordernum );
+				}
 				Media::link( $gedcom, $mediaID, $linktype, $persfamID, array(
-					'defphoto' => 0 === $ordernum,
+					'defphoto' => $defphoto,
 					'ordernum' => $ordernum,
 				) );
 				self::$media_first[ $key ] = $ordernum + 1;
@@ -466,6 +716,88 @@ class Gedcom_Importer {
 				// A malformed media link never aborts the person/family import.
 			}
 		}
+	}
+
+	/**
+	 * Pre-scan the raw GEDCOM for GensDataPro per-person privacy tags.
+	 *
+	 * GensDataPro (and compatible programs) record individual privacy as custom
+	 * tags `1 _HID Y` (person restricted/hidden) and `1 _UNHID Y` (permission to
+	 * publish). These are non-standard, so the bundled php-gedcom parser drops
+	 * them - we read them straight from the file. Only `_HID Y` is returned (it
+	 * forces a person private); `_UNHID` is informational and intentionally not
+	 * acted on, so it never overrides the import-private default or living-person
+	 * detection.
+	 *
+	 * @param  string $file_path Absolute path to the uploaded GEDCOM file.
+	 * @return array             Map of personID (without @) => true for hidden people.
+	 */
+	private static function scan_gensdatapro_privacy( $file_path ) {
+		$map = array();
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- parsing an uploaded GEDCOM file; WP_Filesystem gives no line reader.
+		$fh = @fopen( $file_path, 'r' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( ! $fh ) {
+			return $map;
+		}
+		$current = '';
+		while ( false !== ( $line = fgets( $fh ) ) ) {
+			$line = trim( $line );
+			if ( '' === $line ) {
+				continue;
+			}
+			if ( '0' === $line[0] ) {
+				// A new level-0 record ends the previous individual's scope.
+				$current = preg_match( '/^0\s+@([^@]+)@\s+INDI\b/', $line, $m ) ? $m[1] : '';
+				continue;
+			}
+			if ( '' !== $current && preg_match( '/^\d+\s+_HID\s+Y\b/i', $line ) ) {
+				$map[ $current ] = true;
+			}
+		}
+		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		return $map;
+	}
+
+	/**
+	 * Pre-scan the raw GEDCOM for Family Tree Maker primary-photo designations.
+	 *
+	 * FTM marks a person's preferred portrait with a custom `1 _PHOTO @Mxxx@`
+	 * pointer (a reference to a 0-level OBJE record). The bundled php-gedcom parser
+	 * drops pointer-only custom tags, so we read it straight from the file. The
+	 * person usually also lists that media as a normal `1 OBJE @Mxxx@`; we use the
+	 * `_PHOTO` target to pick which linked media becomes the defphoto, because the
+	 * first-listed OBJE is often a newspaper clipping, not the portrait.
+	 *
+	 * @param  string $file_path Absolute path to the uploaded GEDCOM file.
+	 * @return array             Map of personID (without @) => mediaID (without @).
+	 */
+	private static function scan_preferred_photos( $file_path ) {
+		$map = array();
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- parsing an uploaded GEDCOM file; WP_Filesystem gives no line reader.
+		$fh = @fopen( $file_path, 'r' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( ! $fh ) {
+			return $map;
+		}
+		$current = '';
+		while ( false !== ( $line = fgets( $fh ) ) ) {
+			$line = trim( $line );
+			if ( '' === $line ) {
+				continue;
+			}
+			if ( '0' === $line[0] ) {
+				// A new level-0 record ends the previous individual's scope.
+				$current = preg_match( '/^0\s+@([^@]+)@\s+INDI\b/', $line, $m ) ? $m[1] : '';
+				continue;
+			}
+			// Only the person-level (level-1) designation; ignore any that appear
+			// nested under events. First one wins if several are present.
+			if ( '' !== $current && ! isset( $map[ $current ] )
+				&& preg_match( '/^1\s+_PHOTO\s+@([^@]+)@/i', $line, $m ) ) {
+				$map[ $current ] = $m[1];
+			}
+		}
+		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		return $map;
 	}
 
 	/**
@@ -683,10 +1015,14 @@ class Gedcom_Importer {
 			}
 
 			// Privacy: honour an explicit GEDCOM restriction (RESN confidential or
-			// privacy) and the import-private default. 'locked' is an edit lock,
-			// not a display restriction, so it does not force private here.
+			// privacy), a GensDataPro `_HID Y` hidden flag, and the import-private
+			// default. 'locked' is an edit lock, not a display restriction, so it does
+			// not force private here. GensDataPro `_UNHID Y` is informational only - it
+			// marks "may be published" but does NOT override the import-private default
+			// or living-person detection, so it is intentionally not acted on here.
 			$resn    = strtolower( trim( (string) $indi->getResn() ) );
-			$private = ( $private_default || in_array( $resn, array( 'confidential', 'privacy' ), true ) ) ? 1 : 0;
+			$hid     = ! empty( self::$hid_map[ trim( $personID, '@ ' ) ] );
+			$private = ( $private_default || $hid || in_array( $resn, array( 'confidential', 'privacy' ), true ) ) ? 1 : 0;
 
 			// Insert the person.
 			$person_id = People_Table::insert( array(
@@ -745,6 +1081,7 @@ class Gedcom_Importer {
 						continue;
 					}
 
+					$detail   = self::collect_event_detail( $eve, $top_notes );
 					$event_id = 'E' . self::$event_seq;
 					$inserted = Events_Table::insert( array(
 						'gedcom'      => $gedcom,
@@ -754,6 +1091,10 @@ class Gedcom_Importer {
 						'eventdate'   => sanitize_text_field( $date ),
 						'eventdatetr' => Tables::normalise_date( $date ),
 						'eventplace'  => sanitize_text_field( $plac ),
+						'cause'       => sanitize_text_field( $detail['cause'] ),
+						'agency'      => sanitize_text_field( $detail['agency'] ),
+						'age'         => sanitize_text_field( $detail['age'] ),
+						'info'        => sanitize_textarea_field( $detail['info'] ),
 					) );
 					if ( $inserted ) {
 						self::$event_seq++;
@@ -779,6 +1120,88 @@ class Gedcom_Importer {
 						$eve_obje = $eve->getObje();
 						if ( ! empty( $eve_obje ) && is_array( $eve_obje ) ) {
 							$event_obje = array_merge( $event_obje, $eve_obje );
+						}
+					} catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+						// Media links are best-effort.
+					}
+				}
+			}
+
+			// Import individual ATTRIBUTES (OCCU, RESI, EDUC, TITL, DSCR, SSN,
+			// IDNO, NATI, PROP, NCHI, NMR, CAST, RELI...) into apft_events (0.27.0).
+			// php-gedcom routes attributes to getAttr(), not getEven(); before this
+			// they were parsed and silently dropped. The attribute's value (the
+			// occupation text, residence, degree...) lives in getAttr(); fold it
+			// into info ahead of any CAUS/description/notes. None of these are
+			// person-direct columns (PERSON_DIRECT_TAGS is BIRT/DEAT/BURI/CREM/
+			// BAPM/CONF only), so there is no double-display.
+			$attr_list = method_exists( $indi, 'getAttr' ) ? $indi->getAttr() : array();
+			if ( ! empty( $attr_list ) ) {
+				foreach ( $attr_list as $attr ) {
+					if ( ! is_object( $attr ) ) {
+						continue;
+					}
+					// The stable tag is the class name (OCCU, RESI...); getType()
+					// may have been overwritten by a `2 TYPE` sub-tag.
+					$cls  = get_class( $attr );
+					$type = strtoupper( substr( $cls, strrpos( $cls, '\\' ) + 1 ) );
+					$date = trim( (string) $attr->getDate() );
+					$plac = $attr->getPlac() ? trim( (string) $attr->getPlac()->getPlac() ) : '';
+					$value = '';
+					try {
+						$value = trim( (string) $attr->getAttr() );
+					} catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+						// Attribute value is best-effort.
+					}
+					$detail     = self::collect_event_detail( $attr, $top_notes );
+					$info_parts = array();
+					if ( '' !== $value ) {
+						$info_parts[] = $value;
+					}
+					if ( '' !== $detail['info'] ) {
+						$info_parts[] = $detail['info'];
+					}
+					$info = implode( "\n\n", $info_parts );
+
+					// Skip an attribute with nothing to show.
+					if ( '' === $date && '' === $plac && '' === $value && '' === $info && '' === $detail['cause'] ) {
+						continue;
+					}
+
+					$event_id = 'E' . self::$event_seq;
+					$inserted = Events_Table::insert( array(
+						'gedcom'      => $gedcom,
+						'eventID'     => $event_id,
+						'persfamID'   => $personID,
+						'eventtypeID' => $type ?: 'EVEN',
+						'eventdate'   => sanitize_text_field( $date ),
+						'eventdatetr' => Tables::normalise_date( $date ),
+						'eventplace'  => sanitize_text_field( $plac ),
+						'cause'       => sanitize_text_field( $detail['cause'] ),
+						'agency'      => sanitize_text_field( $detail['agency'] ),
+						'age'         => sanitize_text_field( $detail['age'] ),
+						'info'        => sanitize_textarea_field( $info ),
+					) );
+					if ( $inserted ) {
+						self::$event_seq++;
+					} else {
+						$event_id = '';
+					}
+
+					if ( $plac ) {
+						Places_Table::get_or_insert( $gedcom, $plac );
+					}
+
+					try {
+						self::import_citations( $attr->getSour(), $gedcom, $personID, $event_id );
+					} catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+						// Citations are best-effort.
+					}
+
+					try {
+						$attr_obje = $attr->getObje();
+						if ( ! empty( $attr_obje ) && is_array( $attr_obje ) ) {
+							$event_obje = array_merge( $event_obje, $attr_obje );
 						}
 					} catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
 						// Media links are best-effort.
@@ -846,7 +1269,7 @@ class Gedcom_Importer {
 	 * @param  string $gedcom   Tree identifier.
 	 * @return int              Number of families imported.
 	 */
-	private static function import_families( $families, $gedcom ) {
+	private static function import_families( $families, $gedcom, $top_notes = array() ) {
 		if ( empty( $families ) ) {
 			return 0;
 		}
@@ -987,6 +1410,7 @@ class Gedcom_Importer {
 
 					$event_id = '';
 					if ( ! in_array( $type, array( 'MARR', 'DIV', 'DIVF' ), true ) && ( $date || $plac ) ) {
+						$detail   = self::collect_event_detail( $eve, $top_notes );
 						$event_id = 'E' . self::$event_seq;
 						$inserted = Events_Table::insert( array(
 							'gedcom'      => $gedcom,
@@ -996,6 +1420,10 @@ class Gedcom_Importer {
 							'eventdate'   => sanitize_text_field( $date ),
 							'eventdatetr' => Tables::normalise_date( $date ),
 							'eventplace'  => sanitize_text_field( $plac ),
+							'cause'       => sanitize_text_field( $detail['cause'] ),
+							'agency'      => sanitize_text_field( $detail['agency'] ),
+							'age'         => sanitize_text_field( $detail['age'] ),
+							'info'        => sanitize_textarea_field( $detail['info'] ),
 						) );
 						if ( $inserted ) {
 							self::$event_seq++;
@@ -1111,6 +1539,62 @@ class Gedcom_Importer {
 			return isset( $top_notes[ $value ] ) ? trim( (string) $top_notes[ $value ] ) : '';
 		}
 		return $value;
+	}
+
+	/**
+	 * Collect an event's free-text detail into the apft_events detail columns.
+	 *
+	 * The stock importer kept only type/date/place, so a fact's Description
+	 * (the value on its own line, where FTM/Ancestry put it), its CAUS (cause
+	 * of death), NOTE(s), AGNC and AGE all fell on the floor at import -- even
+	 * though the schema has columns for them and the exporter already writes
+	 * them back out. This flattens them into insert-ready values. The fact-line
+	 * value is folded into `info` ahead of any NOTE text.
+	 *
+	 * @since  0.26.0
+	 * @param  object $eve       php-gedcom Indi\Even or Fam\Even.
+	 * @param  array  $top_notes Map of top-level note id => text.
+	 * @return array             cause, info, agency, age (all strings).
+	 */
+	private static function collect_event_detail( $eve, $top_notes = array() ) {
+		$cause = '';
+		$agnc  = '';
+		$age   = '';
+		try { $cause = trim( (string) $eve->getCaus() ); } catch ( \Throwable $e ) { $cause = ''; }
+		try { $agnc  = trim( (string) $eve->getAgnc() ); } catch ( \Throwable $e ) { $agnc = ''; }
+		try { $age   = trim( (string) $eve->getAge() ); } catch ( \Throwable $e ) { $age = ''; }
+
+		$info_parts = array();
+		try {
+			if ( is_callable( array( $eve, 'getDesc' ) ) ) {
+				$desc = trim( (string) $eve->getDesc() );
+				if ( '' !== $desc ) {
+					$info_parts[] = $desc;
+				}
+			}
+		} catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+			// Fact-line value is best-effort.
+		}
+		try {
+			$eve_notes = $eve->getNote();
+			if ( ! empty( $eve_notes ) && is_array( $eve_notes ) ) {
+				foreach ( $eve_notes as $eve_note ) {
+					$note_text = self::resolve_note_text( $eve_note, $top_notes );
+					if ( '' !== $note_text ) {
+						$info_parts[] = $note_text;
+					}
+				}
+			}
+		} catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+			// Event notes are best-effort.
+		}
+
+		return array(
+			'cause'  => $cause,
+			'info'   => implode( "\n\n", $info_parts ),
+			'agency' => $agnc,
+			'age'    => $age,
+		);
 	}
 
 	/**

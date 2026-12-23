@@ -182,6 +182,38 @@ class Indi extends \AncestorPress\Vendor\PhpGedcom\Parser\Component
                         $indi->addAttr($att);
                         break;
                     default:
+                        // Custom event/fact tags are underscore-prefixed (e.g.
+                        // FTM/Ancestry `_MILT` Military Service, `_DEG`, `_ELEC`,
+                        // `_MDCL`). They are real facts other programs export, with
+                        // the same DATE/PLAC/NOTE/value shape as an EVEN, so parse
+                        // them as a generic event and keep the raw tag as the type
+                        // (the consumer maps it to a label). Without this they hit
+                        // logUnhandledRecord and were dropped entirely. `_HID` is a
+                        // GensDataPro privacy flag handled elsewhere, not a fact.
+                        if (0 === strpos($recordType, '_') && '_HID' !== $recordType) {
+                            $event = \AncestorPress\Vendor\PhpGedcom\Parser\Indi\Even::parse($parser);
+                            if (is_object($event)) {
+                                // A custom tag whose value is a bare xref pointer
+                                // (e.g. FTM `_PHOTO @M3260@`, `_ALBUM @A1@`) is a
+                                // media/link DESIGNATION, not a life-event fact -
+                                // the pointed-at OBJE record is imported via the
+                                // person's own OBJE link. Routing it as an event
+                                // leaked the raw pointer onto the profile ("Photo
+                                // @M3260@"). Drop it when the only value is a
+                                // pointer and it carries no date or place.
+                                $desc = trim((string) $event->getDesc());
+                                $isPointerOnly = (bool) preg_match('/^@[^@]+@$/', $desc)
+                                    && '' === (string) $event->getDate()
+                                    && null === $event->getPlac();
+                                if (!$isPointerOnly) {
+                                    if ('' === (string) $event->getType()) {
+                                        $event->setType($recordType);
+                                    }
+                                    $indi->addEven($event);
+                                }
+                            }
+                            break;
+                        }
                         $parser->logUnhandledRecord(get_class() . ' @ ' . __LINE__);
                 }
             }

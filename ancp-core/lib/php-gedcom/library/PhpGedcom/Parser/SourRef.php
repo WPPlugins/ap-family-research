@@ -32,7 +32,9 @@ class SourRef extends \AncestorPress\Vendor\PhpGedcom\Parser\Component
         $depth = (int) $record[0];
 
         $sour = new \AncestorPress\Vendor\PhpGedcom\Record\SourRef();
-        $sour->setSour($record[2]);
+        // An empty "SOUR" citation (no pointer value, as Ancestry.com can export)
+        // has no $record[2]; default to empty rather than emitting a PHP warning.
+        $sour->setSour($record[2] ?? '');
 
         $parser->forward();
 

@@ -84,6 +84,49 @@ class Events_Table {
 	}
 
 	/**
+	 * The next free eventID (E<n>) for a tree, continuing after the highest
+	 * existing E<n> so a hand-added event never collides with imported ones.
+	 *
+	 * @since  0.29.3
+	 * @param  string $gedcom Tree identifier.
+	 * @return string e.g. "E42".
+	 */
+	public static function next_event_id( $gedcom ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- core table read.
+		$max = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(CAST(SUBSTRING(eventID, 2) AS UNSIGNED)) FROM %i WHERE gedcom = %s AND eventID REGEXP '^E[0-9]+$'", self::table(), $gedcom ) );
+		return 'E' . ( $max + 1 );
+	}
+
+	/**
+	 * Delete one event by row ID. Citations and media links attached to the
+	 * event are kept and flattened to the person/family it belonged to (their
+	 * eventID is cleared) - the same fallback the importer uses when an event
+	 * row cannot be written - so deleting a fact never loses a source.
+	 *
+	 * @since  0.29.3
+	 * @param  int $id Row ID.
+	 * @return int|false Rows deleted, or false when not found.
+	 */
+	public static function delete( $id ) {
+		global $wpdb;
+		$id = absint( $id );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- core table read.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT gedcom, eventID FROM %i WHERE id = %d', self::table(), $id ) );
+		if ( ! $row ) {
+			return false;
+		}
+		if ( ! empty( $row->eventID ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- core table write.
+			$wpdb->update( Tables::citations(), array( 'eventID' => null ), array( 'gedcom' => $row->gedcom, 'eventID' => $row->eventID ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- core table write.
+			$wpdb->update( Tables::media_links(), array( 'eventID' => null ), array( 'gedcom' => $row->gedcom, 'eventID' => $row->eventID ) );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- core table write.
+		return $wpdb->delete( self::table(), array( 'id' => $id ) );
+	}
+
+	/**
 	 * Mint eventIDs (E1, E2... unique per tree) for rows imported before core
 	 * 0.8.0, which left eventID NULL. Idempotent: only NULL/empty rows are
 	 * touched, numbering continues after each tree's highest existing E<n>,

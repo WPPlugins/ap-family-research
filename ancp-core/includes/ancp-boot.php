@@ -23,6 +23,7 @@ require_once $ancestorpress_boot_dir . '/class-migrator.php';
 require_once $ancestorpress_boot_dir . '/class-schema.php';
 require_once $ancestorpress_boot_dir . '/class-core.php';
 require_once $ancestorpress_boot_dir . '/class-dates.php';
+require_once $ancestorpress_boot_dir . '/class-ai-privacy.php';
 
 // Core data-access layer: the shared AncestorPress family-history data API
 // used across the plugin suite. Every suite plugin invokes these same
@@ -61,5 +62,6 @@ require_once $ancestorpress_boot_dir . '/db/class-branches-table.php';
 require_once dirname( $ancestorpress_boot_dir ) . '/gedcom/class-gedcom-importer.php';
 require_once dirname( $ancestorpress_boot_dir ) . '/gedcom/class-gedcom-exporter.php';
 require_once dirname( $ancestorpress_boot_dir ) . '/gedcom/class-gedcom-upload.php';
+require_once dirname( $ancestorpress_boot_dir ) . '/gedcom/class-gedcom-zip.php';
 
 unset( $ancestorpress_boot_dir );
